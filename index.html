@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0">
+
+  <title>Volleyball Scout</title>
+
+  <link
+    rel="stylesheet"
+    href="css/styles.css">
+
+</head>
+
+<body>
+
+  <div class="app-shell">
+
+    <!-- ===================================
+         Header
+         =================================== -->
+
+    <header class="app-header">
+
+      <div>
+
+        <h1>🏐 Volleyball Scout</h1>
+
+        <p class="helper">
+          Freeform → Match Entry → Scouting Reports
+        </p>
+
+      </div>
+
+      <button
+        id="themeToggle"
+        class="primary-btn">
+
+        🌙 Dark Mode
+
+      </button>
+
+    </header>
+
+    <!-- ===================================
+         Status Message Area
+         =================================== -->
+
+    <div
+      id="statusBanner"
+      class="status hidden"
+      aria-live="polite">
+
+      <span id="statusMessage"></span>
+
+    </div>
+
+    <!-- ===================================
+         Backup Banner
+         =================================== -->
+
+    <section
+      id="backupBanner"
+      class="backup-banner">
+
+      <div>
+
+        <strong>
+          ⚠ Backup Recommended
+        </strong>
+
+        <div
+          id="backupMessage"
+          class="helper">
+
+          37 days since last backup •
+          12 new matches since export
+
+        </div>
+
+      </div>
+
+      <div class="backup-actions">
+
+        <button
+          id="exportSeasonBtn"
+          class="primary-btn">
+
+          Export Season
+
+        </button>
+
+        <button
+          id="dismissBackupBtn"
+          class="dismiss-btn"
+          aria-label="Dismiss backup reminder">
+
+          ✕
+
+        </button>
+
+      </div>
+
+    </section>
+
+    <!-- ===================================
+         Main Layout
+         =================================== -->
+
+    <main class="layout">
+
+      <!-- ==============================
+           Match Entry Panel
+           ============================== -->
+
+      <section class="panel">
+
+        <h2>Match Entry</h2>
+
+        <div class="form-row">
+
+          <div>
+
+            <label for="opponentSelect">
+              Opponent
+            </label>
+
+            <select id="opponentSelect">
+
+              <option>
+                Maverick Broncos
+              </option>
+
+              <option>
+                Titans Ice
+              </option>
+
+              <option>
+                Smash Raiders Ignite
+              </option>
+
+              <option>
+                FCVC Helios
+              </option>
+
+            </select>
+
+          </div>
+
+          <div>
+
+            <label for="matchDate">
+              Date
+            </label>
+
+            <input
+              id="matchDate"
+              type="date">
+
+          </div>
+
+        </div>
+
+        <!-- ==========================
+             Roster Table
+             ========================== -->
+
+        <table
+          id="rosterTable"
+          class="roster-table">
+
+          <thead>
+
+            <tr>
+              <th>Jersey</th>
+              <th>0</th>
+              <th>1</th>
+              <th>2</th>
+              <th>3</th>
+              <th>Att</th>
+              <th>Avg</th>
+              <th></th>
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+
+          </tbody>
+
+        </table>
+
+        <button
+          id="addJerseyBtn"
+          class="secondary-btn">
+
+          + Add Jersey
+
+        </button>
+
+        <!-- ==========================
+             MTP Entry
+             ========================== -->
+
+        <h3>MTP Entry</h3>
+
+        <table class="mtp-table">
+
+          <thead>
+
+            <tr>
+              <th>Set</th>
+              <th>Attacks In</th>
+              <th>SR Attempts</th>
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            <tr>
+
+              <td>1</td>
+
+              <td>
+                <input
+                  class="stat-input"
+                  value="15">
+              </td>
+
+              <td>
+                <input
+                  class="stat-input"
+                  value="19">
+              </td>
+
+            </tr>
+
+            <tr>
+
+              <td>2</td>
+
+              <td>
+                <input
+                  class="stat-input"
+                  value="12">
+              </td>
+
+              <td>
+                <input
+                  class="stat-input"
+                  value="20">
+              </td>
+
+            </tr>
+
+            <tr>
+
+              <td>3</td>
+
+              <td>
+                <input
+                  class="stat-input"
+                  value="8">
+              </td>
+
+              <td>
+                <input
+                  class="stat-input"
+                  value="11">
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+        <div
+            id="matchEditStatus"
+            class="match-status match-status-profile">
+
+            👥 Opponent profile changes
+            are auto-saved.
+
+        </div>
+
+        <button
+            id="saveMatchBtn"
+            class="primary-btn">
+
+            💾 Save Match
+
+        </button>
+
+      </section>
+
+      <!-- ==============================
+           Scouting Panel
+           ============================== -->
+
+      <aside class="panel">
+
+        <div class="serve-card">
+
+          <div class="serve-label">
+            Serve
+          </div>
+
+          <div
+            id="serveTarget"
+            class="serve-player">
+
+            #14
+
+          </div>
+
+          <div
+            id="serveSummary"
+            class="serve-info">
+
+            Avg 1.00 •
+            Attempts 42 •
+            High Confidence
+
+          </div>
+
+        </div>
+
+        <div class="panel-section">
+
+          <h3>Freeform Match Prep</h3>
+
+          <pre id="freeformOrder">
+#14
+#27
+#9
+#29
+          </pre>
+
+          <div class="helper">
+            Copy directly to your Freeform sheet
+          </div>
+
+        </div>
+
+        <div class="panel-section">
+
+          <h3>Confidence</h3>
+
+          <span class="badge">
+            HIGH CONFIDENCE
+          </span>
+
+          <p class="helper">
+
+            42 receptions across
+            multiple matches.
+
+          </p>
+
+        </div>
+        <div class="panel-section">
+
+        <h3>Database</h3>
+
+          <div id="databaseSummary">
+
+            Matches Saved: 0
+
+          </div>
+
+        </div>
+
+        <div class="panel-section">
+
+            <button
+                id="matchHistoryToggle"
+                class="accordion-button"
+                aria-expanded="false">
+
+                📁 Match History
+
+            </button>
+
+            <div
+                id="matchHistoryWrapper"
+                class="accordion-content hidden">
+
+                <div
+                class="match-history-container">
+
+                <div id="matchHistory"></div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+      </aside>
+
+    </main>
+
+  </div>
+
+  <!-- ===================================
+       Hidden Import File Picker
+       =================================== -->
+
+  <input
+    id="importFile"
+    type="file"
+    accept=".json"
+    hidden>
+
+  <!-- ===================================
+     Add Jersey Modal
+     =================================== -->
+
+<div
+  id="addJerseyModal"
+  class="modal hidden"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="addJerseyTitle">
+
+  <div class="modal-card">
+
+    <h3 id="addJerseyTitle">
+      Add Jersey
+    </h3>
+
+    <p class="helper">
+      Enter a jersey number to add
+      a player to this roster.
+    </p>
+
+    <label for="newJerseyInput">
+
+      Jersey Number
+
+    </label>
+
+    <input
+      id="newJerseyInput"
+      type="number"
+      min="1"
+      max="99"
+      class="stat-input">
+
+    <div class="modal-actions">
+
+      <button
+        id="cancelJerseyBtn"
+        class="secondary-btn">
+
+        Cancel
+
+      </button>
+
+      <button
+        id="saveJerseyBtn"
+        class="primary-btn">
+
+        Add Jersey
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ===================================
+     Delete Jersey Modal
+     =================================== -->
+
+<div
+  id="deleteJerseyModal"
+  class="modal hidden"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="deleteJerseyTitle">
+
+  <div class="modal-card">
+
+    <h3 id="deleteJerseyTitle">
+      Delete Jersey
+    </h3>
+
+    <p id="deleteJerseyMessage">
+
+      Remove this jersey from the match?
+
+    </p>
+
+    <div class="modal-actions">
+
+      <button
+        id="cancelDeleteBtn"
+        class="secondary-btn">
+
+        Cancel
+
+      </button>
+
+      <button
+        id="confirmDeleteBtn"
+        class="danger-btn">
+
+        Delete
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+  <!-- ===================================
+       JavaScript Modules
+       =================================== -->
+
+  <script src="js/storage.js"></script>
+  <script src="js/reports.js"></script>
+  <script src="js/scouting.js"></script>
+  <script src="js/mtp.js"></script>
+  <script src="js/backup.js"></script>
+  <script src="js/app.js"></script>
+
+
+</body>
+
+</html>

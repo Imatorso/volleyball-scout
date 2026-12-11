@@ -1,0 +1,944 @@
+/* =======================================================
+   Inter Web Font
+   ======================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+/* =======================================================
+   Theme Variables
+   ======================================================= */
+
+:root {
+
+  --font-ui: "Inter", sans-serif;
+
+  --bg: #ffffff;
+  --card: #f8fafc;
+
+  --text: #111827;
+  --muted: #475569;
+
+  --border: #cbd5e1;
+
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-active: #1e40af;
+
+  --surface-hover: rgba(0, 0, 0, 0.04);
+  --surface-active: rgba(0, 0, 0, 0.08);
+
+  --focus-ring: rgba(37, 99, 235, 0.25);
+
+  --good-bg: #dcfce7;
+  --good-text: #166534;
+
+  --warn-bg: #fef3c7;
+  --warn-text: #92400e;
+
+  --bad-bg: #fee2e2;
+  --bad-text: #991b1b;
+
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+
+  --radius: 12px;
+}
+
+/* =======================================================
+   Dark Theme
+   ======================================================= */
+
+[data-theme="dark"] {
+
+  --bg: #111827;
+  --card: #1f2937;
+
+  --text: #f9fafb;
+  --muted: #d1d5db;
+
+  --border: #4b5563;
+
+  --primary: #60a5fa;
+  --primary-hover: #93c5fd;
+  --primary-active: #3b82f6;
+
+  --surface-hover: rgba(255, 255, 255, 0.06);
+  --surface-active: rgba(255, 255, 255, 0.10);
+
+  --focus-ring: rgba(96, 165, 250, 0.30);
+
+  --good-bg: #14532d;
+  --good-text: #dcfce7;
+
+  --warn-bg: #78350f;
+  --warn-text: #fef3c7;
+
+  --bad-bg: #7f1d1d;
+  --bad-text: #fee2e2;
+}
+
+/* =======================================================
+   Global
+   ======================================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+button,
+input,
+select,
+textarea,
+table {
+  font-family: var(--font-ui);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+/* =======================================================
+   Typography
+   ======================================================= */
+
+h1 {
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+
+h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0 0 1rem 0;
+}
+
+h3 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+label,
+th {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.helper {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* =======================================================
+   Layout
+   ======================================================= */
+
+.app-shell {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 2fr)
+    minmax(320px, 1fr);
+  gap: 1rem;
+}
+
+@media (max-width: 900px) {
+
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+/* =======================================================
+   Panels
+   ======================================================= */
+
+.panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  box-shadow: var(--shadow);
+}
+
+.panel-section {
+  margin-top: 1rem;
+}
+
+/* =======================================================
+   Form Controls
+   ======================================================= */
+
+input,
+select,
+textarea {
+
+  background: var(--bg);
+  color: var(--text);
+
+  border: 1px solid var(--border);
+
+  border-radius: 8px;
+
+  padding: 0.6rem;
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+
+  border-color: var(--primary);
+
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+
+  outline: none;
+
+  border-color: var(--primary);
+
+  box-shadow:
+    0 0 0 3px
+    var(--focus-ring);
+
+}
+
+/* =======================================================
+   Compact Stat Fields
+   ======================================================= */
+
+.stat-input {
+
+  width: 3.5rem;
+  min-width: 3.5rem;
+
+  height: 2.25rem;
+
+  padding: 0;
+
+  text-align: center;
+
+  font-size: 1rem;
+  font-weight: 600;
+
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* =======================================================
+   Buttons
+   ======================================================= */
+
+.primary-btn {
+
+  background: var(--primary);
+  color: white;
+
+  border: none;
+  border-radius: 10px;
+
+  padding: 0.75rem 1rem;
+
+  font-size: 0.95rem;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.15s ease,
+    transform 0.08s ease,
+    box-shadow 0.15s ease;
+}
+
+.primary-btn:hover {
+
+  background: var(--primary-hover);
+
+}
+
+.primary-btn:active {
+
+  background: var(--primary-active);
+
+  transform: translateY(1px);
+}
+
+.primary-btn:focus-visible {
+
+  outline: 3px solid var(--focus-ring);
+
+  outline-offset: 2px;
+}
+
+.secondary-btn {
+
+  background: transparent;
+  color: var(--text);
+
+  border: 1px solid var(--border);
+  border-radius: 10px;
+
+  padding: 0.75rem 1rem;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.15s ease,
+    transform 0.08s ease;
+}
+
+.secondary-btn:hover {
+
+  background: var(--surface-hover);
+
+}
+
+.secondary-btn:active {
+
+  background: var(--surface-active);
+
+  transform: translateY(1px);
+}
+
+/* =======================================================
+   Add Jersey Button
+   ======================================================= */
+
+.add-player-btn {
+
+  background: transparent;
+
+  color: var(--primary);
+
+  border: 2px dashed var(--primary);
+
+  border-radius: 10px;
+
+  padding: 0.75rem 1rem;
+
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.add-player-btn:hover {
+
+  background: var(--surface-hover);
+
+}
+
+.add-player-btn:active {
+
+  background: var(--surface-active);
+
+}
+
+/* =======================================================
+   Delete Row Button
+   =======================================================
+*/
+.delete-row-btn {
+
+  width: 40px;
+  height: 40px;
+
+  border: none;
+
+  border-radius: 10px;
+
+  background: transparent;
+
+  cursor: pointer;
+
+  transition:
+    background-color .15s ease,
+    transform .08s ease;
+
+}
+
+.delete-row-btn:hover {
+
+  background: var(--surface-hover);
+
+}
+
+.delete-row-btn:active {
+
+  background: var(--surface-active);
+
+  transform: scale(.95);
+
+}
+
+.delete-row-btn:focus-visible {
+
+  outline: 3px solid var(--focus-ring);
+
+  outline-offset: 2px;
+
+}
+
+/* =======================================================
+   Danger Button
+   ======================================================= */
+
+.danger-btn {
+
+  background: var(--bad-bg);
+
+  color: var(--bad-text);
+
+  border: none;
+
+  border-radius: 10px;
+
+  padding: .75rem 1rem;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background-color .15s ease,
+    transform .08s ease;
+
+}
+
+.danger-btn:hover {
+
+  filter: brightness(.95);
+
+}
+
+.danger-btn:active {
+
+  transform: translateY(1px);
+
+}
+
+.danger-btn:focus-visible {
+
+  outline: 3px solid var(--focus-ring);
+
+  outline-offset: 2px;
+
+}
+
+
+/* =======================================================
+   Tables
+   ======================================================= */
+
+.roster-table,
+.mtp-table {
+
+  width: 100%;
+
+  border-collapse: collapse;
+
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+
+.roster-table th,
+.roster-table td,
+.mtp-table th,
+.mtp-table td {
+
+  padding: 6px;
+
+  border-bottom:
+    1px solid var(--border);
+
+  text-align: center;
+
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+
+}
+
+.roster-table th:first-child,
+.roster-table td:first-child {
+
+  text-align: left;
+}
+
+.roster-table tbody tr:hover {
+
+  background: var(--surface-hover);
+
+}
+
+/* =======================================================
+   Serve Target Card
+   ======================================================= */
+
+.serve-card {
+
+  background: var(--good-bg);
+
+  color: var(--good-text);
+
+  border-radius: var(--radius);
+
+  padding: 1rem;
+}
+
+.serve-label {
+
+  font-size: 0.8rem;
+
+  font-weight: 700;
+
+  text-transform: uppercase;
+
+  letter-spacing: 0.08em;
+}
+
+.serve-player {
+
+  font-size: 2.25rem;
+
+  font-weight: 800;
+
+  letter-spacing: -0.03em;
+
+  line-height: 1;
+
+  margin-top: 0.25rem;
+}
+
+.serve-info {
+
+  margin-top: 0.5rem;
+
+  font-size: 0.95rem;
+
+  font-weight: 500;
+
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* =======================================================
+   Confidence Badge
+   ======================================================= */
+
+.badge {
+
+  display: inline-block;
+
+  padding: 0.25rem 0.6rem;
+
+  border-radius: 999px;
+
+  background: var(--good-bg);
+
+  color: var(--good-text);
+
+  font-size: 0.75rem;
+
+  font-weight: 700;
+}
+
+/* =======================================================
+   Backup Banner
+   ======================================================= */
+
+.backup-banner {
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: flex-start;
+
+  gap: 1rem;
+
+  padding: 1rem;
+
+  border-radius: var(--radius);
+
+  background: var(--warn-bg);
+
+  color: var(--warn-text);
+
+  margin-bottom: 1rem;
+}
+
+.backup-actions {
+
+  display: flex;
+  gap: 0.5rem;
+}
+
+.dismiss-btn {
+
+  min-width: 44px;
+  min-height: 44px;
+
+  border-radius: 10px;
+
+  border: 1px solid var(--border);
+
+  background: transparent;
+
+  color: inherit;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.15s ease,
+    transform 0.08s ease;
+}
+
+.dismiss-btn:hover {
+
+  background: var(--surface-hover);
+
+}
+
+.dismiss-btn:active {
+
+  background: var(--surface-active);
+
+  transform: scale(0.96);
+}
+
+.dismiss-btn:focus-visible {
+
+  outline: 3px solid var(--focus-ring);
+
+  outline-offset: 2px;
+}
+
+/* =======================================================
+   Status Messages
+   ======================================================= */
+
+.status {
+
+  margin-bottom: 1rem;
+
+  padding: 1rem;
+
+  border-radius: var(--radius);
+
+  font-weight: 600;
+}
+
+.status.hidden {
+
+  display: none;
+}
+
+.status-success {
+
+  background: var(--good-bg);
+
+  color: var(--good-text);
+}
+
+.status-error {
+
+  background: var(--bad-bg);
+
+  color: var(--bad-text);
+}
+
+.status-info {
+
+  background: var(--warn-bg);
+
+  color: var(--warn-text);
+}
+
+/* =======================================================
+   Code / Freeform Order Blocks
+   ======================================================= */
+
+pre {
+
+  background: var(--bg);
+
+  border: 1px solid var(--border);
+
+  border-radius: 8px;
+
+  padding: 0.75rem;
+
+  margin: 0;
+
+  overflow-x: auto;
+}
+
+/* =======================================================
+   Utility
+   ======================================================= */
+
+.hidden {
+  display: none;
+}
+
+.form-row {
+
+  display: flex;
+
+  gap: 1rem;
+
+  flex-wrap: wrap;
+
+  margin-bottom: 1rem;
+}
+
+.form-row > div {
+
+  flex: 1;
+  min-width: 220px;
+}
+
+/* =======================================================
+   Modal
+   ======================================================= */
+
+.modal {
+
+  position: fixed;
+
+  inset: 0;
+
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  background:
+    rgba(0, 0, 0, 0.5);
+
+  z-index: 1000;
+
+}
+
+.modal.hidden {
+
+  display: none;
+
+}
+
+.modal-card {
+
+  background: var(--card);
+
+  color: var(--text);
+
+  border: 1px solid var(--border);
+
+  border-radius: 16px;
+
+  width: 90%;
+
+  max-width: 420px;
+
+  padding: 1.25rem;
+
+  box-shadow:
+    0 20px 40px rgba(0,0,0,.2);
+
+}
+
+.modal-card h3 {
+
+  margin-top: 0;
+
+}
+
+.modal-actions {
+
+  display: flex;
+
+  justify-content: flex-end;
+
+  gap: .75rem;
+
+  margin-top: 1rem;
+
+}
+
+/* =======================================================
+   Match History
+   ======================================================= */
+.match-history-item {
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  gap: .5rem;
+
+  padding: .75rem;
+
+  margin-bottom: .5rem;
+
+  border: 1px solid var(--border);
+
+  border-radius: 10px;
+
+  cursor: pointer;
+
+  transition:
+    background-color .15s ease,
+    border-color .15s ease;
+
+}
+
+.match-history-item:hover {
+
+  background:
+    var(--surface-hover);
+
+}
+
+.match-history-item:active {
+
+  background:
+    var(--surface-active);
+
+}
+
+.match-history-meta {
+
+  color: var(--muted);
+
+  font-size: .85rem;
+
+}
+
+.match-history-item.active {
+
+  border-color: var(--primary);
+
+  background: var(--surface-hover);
+
+  box-shadow:
+    0 0 0 2px var(--focus-ring);
+
+}
+
+.accordion-button {
+
+  width: 100%;
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  padding: .75rem;
+
+  border: 1px solid var(--border);
+
+  border-radius: 10px;
+
+  background: var(--card);
+
+  color: var(--text);
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+}
+
+.accordion-button:hover {
+
+  background:
+    var(--surface-hover);
+
+}
+
+.accordion-content {
+
+  margin-top: .5rem;
+
+}
+
+.match-history-container {
+
+  max-height: 320px;
+
+  overflow-y: auto;
+
+  padding-right: .25rem;
+
+}
+
+/* =======================================================
+   Match Status
+   ======================================================= */
+
+.match-status {
+
+  padding: 12px;
+
+  border-radius: 10px;
+
+  margin-bottom: 12px;
+
+  font-weight: 600;
+
+  border: 1px solid transparent;
+
+}
+
+.match-status-profile {
+
+  background: var(--good-bg);
+
+  color: var(--good-text);
+
+}
+
+.match-status-unsaved {
+
+  background: var(--warn-bg);
+
+  color: var(--warn-text);
+
+  border-color: var(--warn-text);
+
+}
+
+.match-status-saved {
+
+  background: var(--good-bg);
+
+  color: var(--good-text);
+
+}
