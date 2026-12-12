@@ -39,8 +39,6 @@ function init() {
 
   updateAllCalculations();
 
-  updateDatabaseSummary();
-
   if (
       document.getElementById(
         "opponentSelect"
@@ -53,11 +51,13 @@ function init() {
 
   renderOpponentMTPCard();
 
+  renderBackupStatus();
+
+  renderSeasonDashboard();
+
   renderMatchHistory();
 
   initializeAccordion();
-
-  /*setEditMode("Editing Roster");*/
 
   updateMatchStatus();  
 
@@ -172,20 +172,6 @@ function initializeButtons() {
 
   document
     .getElementById(
-      "dismissBackupBtn"
-    )
-    .addEventListener(
-      "click",
-      () => {
-        document
-          .getElementById(
-            "backupBanner"
-          )
-          .style.display = "none";
-      });
-
-  document
-    .getElementById(
       "saveMatchBtn"
     )
     .addEventListener(
@@ -245,6 +231,59 @@ document
   .addEventListener(
     "click",
     saveOpponent
+  );  
+
+  document
+  .getElementById(
+    "exportSeasonBtn"
+  )
+  .addEventListener(
+    "click",
+    openExportModal
+  );
+
+document
+  .getElementById(
+    "cancelExportBtn"
+  )
+  .addEventListener(
+    "click",
+    closeExportModal
+  );
+
+document
+  .getElementById(
+    "confirmExportBtn"
+  )
+  .addEventListener(
+    "click",
+    exportSeason
+  );
+
+document
+  .getElementById(
+    "importSeasonBtn"
+  )
+  .addEventListener(
+    "click",
+    () => {
+
+      document
+        .getElementById(
+          "importSeasonFile"
+        )
+        .click();
+
+    }
+  );
+
+document
+  .getElementById(
+    "importSeasonFile"
+  )
+  .addEventListener(
+    "change",
+    importSeason
   );  
 
 }
@@ -814,21 +853,6 @@ function initializeRosterEvents() {
 
 }
 
-/*function setEditMode(mode) {
-
-  const badge =
-    document.getElementById(
-      "editMode"
-    );
-
-  if (!badge) {
-    return;
-  }
-
-  badge.textContent = mode;
-
-}*/
-
 function loadRoster() {
 
   console.log(
@@ -1084,20 +1108,6 @@ function newMatch() {
 // ============================================
 // Calculations
 // ============================================
-
-function updateDatabaseSummary() {
-
-  const total =
-    getMatches().length;
-
-  document
-    .getElementById(
-      "databaseSummary"
-    )
-    .textContent =
-    `Matches Saved: ${total}`;
-
-}
 
 function updateAllCalculations() {
 
@@ -1632,13 +1642,13 @@ function saveMatch() {
   // Refresh UI
   renderMatchHistory();
 
-  updateDatabaseSummary();
-
   renderOpponentScout();
 
   renderOpponentMTPCard();
 
   updateMatchStatus();
+
+  renderSeasonDashboard();
 
   // Reload saved match so UI
   // reflects the persisted version
@@ -2226,7 +2236,25 @@ function initializeAccordion() {
       toggleOpponentScout
     );
  
-}
+  document
+    .getElementById(
+      "seasonDashboardToggle"
+    )
+    ?.addEventListener(
+      "click",
+      toggleSeasonDashboard
+    );   
+
+  document
+    .getElementById(
+      "databaseToggle"
+    )
+    ?.addEventListener(
+      "click",
+      toggleDatabase
+    );  
+
+  }
 
 function toggleOpponentScout() {
 
@@ -2738,6 +2766,659 @@ function renderMatchHistory() {
       );
 
   }
+
+}
+
+// ============================================
+// Database
+// ============================================
+
+function toggleDatabase() {
+
+  const wrapper =
+    document.getElementById(
+      "databaseWrapper"
+    );
+
+  const button =
+    document.getElementById(
+      "databaseToggle"
+    );
+
+  const expanded =
+    button.getAttribute(
+      "aria-expanded"
+    ) === "true";
+
+  if (expanded) {
+
+    wrapper.classList.add(
+      "hidden"
+    );
+
+    button.setAttribute(
+      "aria-expanded",
+      "false"
+    );
+
+  }
+  else {
+
+    wrapper.classList.remove(
+      "hidden"
+    );
+
+    button.setAttribute(
+      "aria-expanded",
+      "true"
+    );
+
+  }
+
+}
+
+function buildBackupObject() {
+
+  return {
+
+    version: 1,
+
+    exportedAt:
+      new Date()
+        .toISOString(),
+
+    opponents:
+      getOpponents(),
+
+    rosters:
+      getRosters(),
+
+    matches:
+      getMatches()
+
+  };
+
+}
+
+function exportSeason() {
+
+  const filename =
+    document.getElementById(
+      "exportFilename"
+    ).value
+      .trim();
+
+  const backup =
+    buildBackupObject();
+
+  const json =
+    JSON.stringify(
+      backup,
+      null,
+      2
+    );
+
+  const blob =
+    new Blob(
+      [json],
+      {
+        type:
+          "application/json"
+      }
+    );
+
+  const url =
+    URL.createObjectURL(
+      blob
+    );
+
+  const link =
+    document.createElement(
+      "a"
+    );
+
+  link.href = url;
+
+  link.download =
+    `${filename}.json`;
+
+  link.click();
+
+  markBackupComplete(
+    `${filename}.json`
+  );
+
+  renderBackupStatus();
+  
+  document.getElementById(
+    "lastExportInfo"
+  ).textContent =
+    `${filename}.json exported`;
+    
+  URL.revokeObjectURL(
+    url
+  );
+
+  closeExportModal();
+
+  showStatus(
+    "✅ Season exported successfully.",
+    "success"
+  );
+  
+}
+
+function openExportModal() {
+
+  document
+    .getElementById(
+      "exportModal"
+    )
+    .classList.remove(
+      "hidden"
+    );
+
+  document
+    .getElementById(
+      "exportFilename"
+    )
+    .select();
+
+}
+
+function closeExportModal() {
+
+  document
+    .getElementById(
+      "exportModal"
+    )
+    .classList.add(
+      "hidden"
+    );
+
+}
+
+function renderBackupStatus() {
+
+  const container =
+    document.getElementById(
+      "backupStatus"
+    );
+
+  const indicator =
+    document.getElementById(
+      "databaseStatusIndicator"
+    );
+
+  const exportInfo =
+    document.getElementById(
+      "lastExportInfo"
+    );
+
+  if (
+    !container ||
+    !indicator
+  ) {
+    return;
+  }
+
+  const lastBackup =
+    getLastBackupDate();
+
+  const lastBackupFile =
+    localStorage.getItem(
+      "vb_last_backup_file"
+    );
+
+  // =====================================
+  // Never Backed Up
+  // =====================================
+
+  if (!lastBackup) {
+
+    indicator.textContent =
+      "🟡 Backup Needed";
+
+    indicator.className =
+      "database-status database-status-warning";
+
+    container.innerHTML = `
+
+      <strong>
+        Never backed up
+      </strong>
+
+      <br><br>
+
+      Export a season backup
+      to protect your scouting
+      data.
+
+    `;
+
+    if (exportInfo) {
+
+      exportInfo.innerHTML = "";
+
+    }
+
+    return;
+
+  }
+
+  const date =
+    new Date(
+      lastBackup
+    );
+
+  const backedUpMatches =
+    getMatchCountAtBackup();
+
+  const newMatches =
+    getMatches().length -
+    backedUpMatches;
+
+  const daysSinceBackup =
+    Math.floor(
+      (
+        Date.now() -
+        date.getTime()
+      ) /
+      (1000 * 60 * 60 * 24)
+    );
+
+  const backupNeeded =
+    daysSinceBackup > 30 ||
+    newMatches > 25;
+
+  // =====================================
+  // Accordion Header Status
+  // =====================================
+
+  if (backupNeeded) {
+
+    indicator.textContent =
+      "🟡 Backup Needed";
+
+    indicator.className =
+      "database-status database-status-warning";
+
+  }
+  else {
+
+    indicator.textContent =
+      "🟢 Protected";
+
+    indicator.className =
+      "database-status database-status-good";
+
+  }
+
+  // =====================================
+  // Expanded Details
+  // =====================================
+
+  container.innerHTML = `
+
+    <strong>
+
+      ${
+        backupNeeded
+          ? "⚠ Backup Recommended"
+          : "✅ Protected"
+      }
+
+    </strong>
+
+    <br><br>
+
+    Last Backup:
+
+    <br>
+
+    ${date.toLocaleString()}
+
+    <br><br>
+
+    Days Since Backup:
+
+    ${daysSinceBackup}
+
+    <br>
+
+    New Matches Since Backup:
+
+    ${newMatches}
+
+  `;
+
+  // =====================================
+  // Export File Information
+  // =====================================
+
+  if (
+    exportInfo &&
+    lastBackupFile
+  ) {
+
+  exportInfo.innerHTML = `
+
+    <strong>
+      Last Backup File
+    </strong>
+
+    <br><br>
+
+    ${lastBackupFile}
+
+    <br>
+
+    ${date.toLocaleString()}
+
+  `;
+
+  }
+
+}
+
+function backupIsHealthy() {
+
+  const lastBackup =
+    getLastBackupDate();
+
+  if (!lastBackup) {
+
+    return false;
+
+  }
+
+  const daysSinceBackup =
+    (
+      Date.now() -
+      new Date(lastBackup)
+        .getTime()
+    ) /
+    (1000 * 60 * 60 * 24);
+
+  const matchesSinceBackup =
+    getMatches().length -
+    getMatchCountAtBackup();
+
+  if (
+    daysSinceBackup > 30
+  ) {
+
+    return false;
+
+  }
+
+  if (
+    matchesSinceBackup > 25
+  ) {
+
+    return false;
+
+  }
+
+  return true;
+
+}
+
+// =====================================
+// Import Season File
+// =====================================
+
+function importSeason(event) {
+
+  const file =
+    event.target.files[0];
+
+  if (!file) {
+    return;
+  }
+
+  const reader =
+    new FileReader();
+
+  reader.onload =
+    function(evt) {
+
+      try {
+
+        const data =
+          JSON.parse(
+            evt.target.result
+          );
+
+        importSeasonData(
+          data
+        );
+
+        refreshOpponentSelect();
+
+        renderMatchHistory();
+
+        renderSeasonDashboard();
+
+        renderBackupStatus();
+
+        loadRoster();
+
+        showStatus(
+          "✅ Season imported successfully.",
+          "success"
+        );
+
+      }
+      catch {
+
+        showStatus(
+          "Invalid backup file.",
+          "error"
+        );
+
+      }
+
+    };
+
+  reader.readAsText(
+    file
+  );
+
+}
+
+// ============================================
+// Season Dashboard
+// ============================================
+
+function toggleSeasonDashboard() {
+
+  const wrapper =
+    document.getElementById(
+      "seasonDashboardWrapper"
+    );
+
+  const button =
+    document.getElementById(
+      "seasonDashboardToggle"
+    );
+
+  const expanded =
+    button.getAttribute(
+      "aria-expanded"
+    ) === "true";
+
+  if (expanded) {
+
+    wrapper.classList.add(
+      "hidden"
+    );
+
+    button.setAttribute(
+      "aria-expanded",
+      "false"
+    );
+
+  }
+  else {
+
+    wrapper.classList.remove(
+      "hidden"
+    );
+
+    button.setAttribute(
+      "aria-expanded",
+      "true"
+    );
+
+  }
+
+}
+
+function renderSeasonDashboard() {
+
+  const container =
+    document.getElementById(
+      "seasonDashboard"
+    );
+
+  const summary =
+    document.getElementById(
+      "seasonDashboardSummary"
+    );  
+    
+  const matches =
+    getMatches();
+
+  if (summary) {
+
+    summary.textContent =
+      `${matches.length} Matches`;
+
+  }
+
+  if (
+    !container
+  ) {
+    return;
+  }
+
+  if (
+    matches.length === 0
+  ) {
+
+    container.innerHTML =
+      "No season data available.";
+
+    return;
+
+  }
+
+  const opponents =
+    new Set(
+      matches.map(
+        m => m.opponent
+      )
+    );
+
+  let attacks = 0;
+  let receives = 0;
+
+  matches.forEach(match => {
+
+    match.mtp?.sets?.forEach(set => {
+
+      attacks +=
+        Number(
+          set.attacksIn || 0
+        );
+
+      receives +=
+        Number(
+          set.srAttempts || 0
+        );
+
+    });
+
+  });
+
+  const avgMTP =
+    receives > 0
+      ? (
+          attacks /
+          receives
+        ) * 100
+      : 0;
+
+  // Most studied opponent
+
+  const counts = {};
+
+  matches.forEach(match => {
+
+    counts[
+      match.opponent
+    ] =
+      (
+        counts[
+          match.opponent
+        ] || 0
+      ) + 1;
+
+  });
+
+  let mostStudied =
+    "-";
+
+  let mostMatches =
+    0;
+
+  Object.entries(
+    counts
+  ).forEach(
+    ([opponent, count]) => {
+
+      if (
+        count > mostMatches
+      ) {
+
+        mostMatches =
+          count;
+
+        mostStudied =
+          opponent;
+
+      }
+
+    }
+  );
+
+  container.innerHTML = `
+
+    Matches Saved:
+    ${matches.length}
+
+    <br><br>
+
+    Opponents Tracked:
+    ${opponents.size}
+
+    <br><br>
+
+    Average MTP:
+    ${avgMTP.toFixed(1)}%
+
+    <br><br>
+
+    Most Studied Opponent:
+
+    <br>
+
+    ${mostStudied}
+
+    (${mostMatches} matches)
+
+  `;
 
 }
 

@@ -134,3 +134,67 @@ function saveRosters(
   );
 
 }
+
+function markBackupComplete(
+  filename
+) {
+
+  localStorage.setItem(
+    "vb_last_backup",
+    new Date().toISOString()
+  );
+
+  localStorage.setItem(
+    "vb_match_count_backup",
+    getMatches().length
+  );
+
+  localStorage.setItem(
+    "vb_last_backup_file",
+    filename
+  );
+
+}
+
+function getLastBackupDate() {
+
+  return localStorage.getItem(
+    "vb_last_backup"
+  );
+
+}
+
+function getMatchCountAtBackup() {
+
+  return Number(
+    localStorage.getItem(
+      "vb_match_count_backup"
+    ) || 0
+  );
+
+}
+
+function importSeasonData(data) {
+
+  localStorage.setItem(
+    STORAGE_KEYS.MATCHES,
+    JSON.stringify(
+      data.matches || []
+    )
+  );
+
+  localStorage.setItem(
+    STORAGE_KEYS.ROSTERS,
+    JSON.stringify(
+      data.rosters || {}
+    )
+  );
+
+  localStorage.setItem(
+    STORAGE_KEYS.OPPONENTS,
+    JSON.stringify(
+      data.opponents || []
+    )
+  );
+
+}

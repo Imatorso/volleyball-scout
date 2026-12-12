@@ -15,6 +15,11 @@
     rel="stylesheet"
     href="css/styles.css">
 
+  <link
+    rel="icon"
+    type="image/png"
+    href="favicon.png">
+
 </head>
 
 <body>
@@ -59,54 +64,6 @@
       <span id="statusMessage"></span>
 
     </div>
-
-    <!-- ===================================
-         Backup Banner
-         =================================== -->
-
-    <section
-      id="backupBanner"
-      class="backup-banner">
-
-      <div>
-
-        <strong>
-          ⚠ Backup Recommended
-        </strong>
-
-        <div
-          id="backupMessage"
-          class="helper">
-
-          37 days since last backup •
-          12 new matches since export
-
-        </div>
-
-      </div>
-
-      <div class="backup-actions">
-
-        <button
-          id="exportSeasonBtn"
-          class="primary-btn">
-
-          Export Season
-
-        </button>
-
-        <button
-          id="dismissBackupBtn"
-          class="dismiss-btn"
-          aria-label="Dismiss backup reminder">
-
-          ✕
-
-        </button>
-
-      </div>
-
-    </section>
 
     <!-- ===================================
          Main Layout
@@ -342,32 +299,32 @@
         </div>
         
         <div
-  id="mtpCard"
-  class="mtp-card">
+          id="mtpCard"
+          class="mtp-card">
 
-  <div class="serve-label">
+          <div class="serve-label">
 
-    MTP
+            MTP
 
-  </div>
+          </div>
 
-  <div
-    id="mtpPercent"
-    class="mtp-percent">
+          <div
+            id="mtpPercent"
+            class="mtp-percent">
 
-    --
+            --
 
-  </div>
+          </div>
 
-  <div
-    id="mtpSummary"
-    class="mtp-info">
+          <div
+            id="mtpSummary"
+            class="mtp-info">
 
-    No match data available
+            No match data available
 
-  </div>
+          </div>
 
-</div>
+        </div>
 
         <div class="panel-section">
 
@@ -408,11 +365,35 @@
 
         <div class="panel-section">
 
-        <h3>Database</h3>
+          <button
+            id="seasonDashboardToggle"
+            class="accordion-button"
+            aria-expanded="false">
 
-          <div id="databaseSummary">
+            <span>
 
-            Matches Saved: 0
+              📈 Season Dashboard
+
+            </span>
+
+            <span
+              id="seasonDashboardSummary">
+
+              0 Matches
+
+            </span>
+
+          </button>
+
+          <div
+            id="seasonDashboardWrapper"
+            class="accordion-content hidden">
+
+            <div id="seasonDashboard">
+
+              No season data available.
+
+            </div>
 
           </div>
 
@@ -441,6 +422,71 @@
                 </div>
 
             </div>
+
+        </div>
+
+        <div class="panel-section">
+
+          <button
+            id="databaseToggle"
+            class="accordion-button"
+            aria-expanded="false">
+
+            <span>
+
+              💾 Database
+
+            </span>
+
+            <span
+              id="databaseStatusIndicator"
+              class="database-status">
+
+              🟢 Protected
+
+            </span>
+
+          </button>
+
+          <div
+            id="databaseWrapper"
+            class="accordion-content hidden">
+
+            <div id="backupStatus"></div>
+
+            <div class="panel-section">
+
+              <button
+                id="exportSeasonBtn"
+                class="primary-btn">
+
+                💾 Export Season
+
+              </button>
+              
+              <button
+                id="importSeasonBtn"
+                class="secondary-btn">
+
+                📂 Import Season
+
+              </button>
+
+              <input
+                id="importSeasonFile"
+                type="file"
+                accept=".json"
+                hidden>
+
+              <div
+                id="lastExportInfo"
+                class="helper">
+
+              </div>
+
+            </div>
+
+          </div>
 
         </div>
 
@@ -614,6 +660,57 @@
         class="primary-btn">
 
         Add Opponent
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ===================================
+     Export Modal
+     =================================== -->
+
+<div
+  id="exportModal"
+  class="modal hidden"
+  role="dialog"
+  aria-modal="true">
+
+  <div class="modal-card">
+
+    <h3>
+      Export Season
+    </h3>
+
+    <label>
+
+      Filename
+
+    </label>
+
+    <input
+      id="exportFilename"
+      type="text"
+      value="volleyball-scout-season">
+
+    <div class="modal-actions">
+
+      <button
+        id="cancelExportBtn"
+        class="secondary-btn">
+
+        Cancel
+
+      </button>
+
+      <button
+        id="confirmExportBtn"
+        class="primary-btn">
+
+        Export
 
       </button>
 

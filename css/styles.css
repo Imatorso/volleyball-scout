@@ -1006,6 +1006,14 @@ pre {
 
 }
 
+.accordion-button span:last-child {
+
+  margin-left: 1rem;
+
+  font-size: .9rem;
+
+}
+
 .accordion-button:hover {
 
   background:
@@ -1070,5 +1078,41 @@ pre {
   background: var(--good-bg);
 
   color: var(--good-text);
+
+}
+
+/* =======================================================
+   Database
+   ======================================================= */
+
+.database-status {
+
+  margin-left: auto;
+
+  font-size: .9rem;
+
+  font-weight: 600;
+
+}
+
+.database-status-good {
+
+  color: var(--good-text);
+
+}
+
+.database-status-warning {
+
+  color: var(--warn-text);
+
+}
+
+#lastExportInfo {
+
+  margin-top: 0.75rem;
+
+  font-size: 0.85rem;
+
+  color: var(--muted);
 
 }
