@@ -21,11 +21,37 @@ function init() {
 
   initializeKeyboardSupport();
 
+  // Seed default opponents once
+  if (
+    getOpponents().length === 0
+  ) {
+
+    saveOpponents([
+      "Maverick Broncos",
+      "Titans Ice",
+      "Smash Raiders Ignite",
+      "FCVC Helios"
+    ]);
+
+  }
+
+  refreshOpponentSelect();
+
   updateAllCalculations();
 
   updateDatabaseSummary();
 
-  loadRoster();
+  if (
+      document.getElementById(
+        "opponentSelect"
+      ).options.length > 0
+    ) {
+
+      loadRoster();
+
+    }
+
+  renderOpponentMTPCard();
 
   renderMatchHistory();
 
@@ -160,6 +186,15 @@ function initializeButtons() {
 
   document
     .getElementById(
+      "newMatchBtn"
+    )
+    .addEventListener(
+      "click",
+      newMatch
+    );  
+
+  document
+    .getElementById(
         "opponentSelect"
     )
     .addEventListener(
@@ -175,6 +210,33 @@ function initializeButtons() {
         "click",
         handleMatchHistoryClick
     );  
+
+  document
+  .getElementById(
+    "addOpponentBtn"
+  )
+  .addEventListener(
+    "click",
+    openAddOpponentModal
+  );
+
+document
+  .getElementById(
+    "cancelOpponentBtn"
+  )
+  .addEventListener(
+    "click",
+    closeAddOpponentModal
+  );
+
+document
+  .getElementById(
+    "saveOpponentBtn"
+  )
+  .addEventListener(
+    "click",
+    saveOpponent
+  );  
 
 }
 
@@ -220,6 +282,24 @@ function initializeKeyboardSupport() {
       }
     );
 
+  document
+    .getElementById(
+      "newOpponentInput"
+    )
+    .addEventListener(
+      "keydown",
+      (event) => {
+
+        if (
+          event.key === "Enter"
+        ) {
+
+          saveOpponent();
+
+        }
+
+      }
+    );
 }
 
 // ============================================
@@ -292,6 +372,153 @@ function saveJerseyFromModal() {
 }
 
 // ============================================
+// Opponent Select
+// ============================================
+
+function refreshOpponentSelect() {
+
+  const select =
+    document.getElementById(
+      "opponentSelect"
+    );
+
+  const opponents =
+    getOpponents();
+
+  select.innerHTML = "";
+
+  opponents.forEach(
+    opponent => {
+
+      const option =
+        document.createElement(
+          "option"
+        );
+
+      option.value =
+        opponent;
+
+      option.textContent =
+        opponent;
+
+      select.appendChild(
+        option
+      );
+
+    }
+  );
+
+}
+
+function openAddOpponentModal() {
+
+  const modal =
+    document.getElementById(
+      "addOpponentModal"
+    );
+
+  const input =
+    document.getElementById(
+      "newOpponentInput"
+    );
+
+  input.value = "";
+
+  modal.classList.remove(
+    "hidden"
+  );
+
+  input.focus();
+
+}
+
+function closeAddOpponentModal() {
+
+  const modal =
+    document.getElementById(
+      "addOpponentModal"
+    );
+
+  const input =
+    document.getElementById(
+      "newOpponentInput"
+    );
+
+  input.value = "";
+
+  modal.classList.add(
+    "hidden"
+  );
+
+}
+
+function saveOpponent() {
+
+  const name =
+    document
+      .getElementById(
+        "newOpponentInput"
+      )
+      .value
+      .trim();
+
+  if (!name) {
+
+    showStatus(
+      "Opponent name required.",
+      "error"
+    );
+
+    return;
+
+  }
+
+  const opponents =
+    getOpponents();
+
+  if (
+    !opponents.includes(
+      name
+    )
+  ) {
+
+    opponents.push(
+      name
+    );
+
+    saveOpponents(
+      opponents
+    );
+
+  }
+
+  refreshOpponentSelect();
+
+  document
+    .getElementById(
+      "opponentSelect"
+    )
+    .value = name;
+  
+  refreshOpponentView() 
+  closeAddOpponentModal();
+
+  showStatus(
+    `${name} added.`,
+    "success"
+  );
+
+}
+
+function refreshOpponentView() {
+
+  loadRoster();
+
+  renderOpponentScout();
+
+}
+
+// ============================================
 // Delete Modal
 // ============================================
 
@@ -352,6 +579,8 @@ function confirmDeleteRow() {
   pendingDeleteRow = null;
 
   updateAllCalculations();
+  renderOpponentScout();
+
 
   showStatus(
     `${jersey} removed.`,
@@ -414,6 +643,10 @@ function initializeRosterEvents() {
 
 function loadRoster() {
 
+  console.log(
+    "loadRoster called"
+  );
+
   const opponent =
     document.getElementById(
       "opponentSelect"
@@ -425,52 +658,80 @@ function loadRoster() {
   const roster =
     rosters[opponent];
 
+  console.log(
+    "Roster loaded:",
+    roster
+  );
+
   const tbody =
     document.querySelector(
       "#rosterTable tbody"
     );
 
-  // Always clear current rows first
+  // Clear current table
   tbody.innerHTML = "";
 
-  // Nothing saved yet for this opponent
+  // Exit historical match mode
+  currentMatchId = null;
+
+  matchDirty = false;
+
+  // Reset date to today
+  document.getElementById(
+    "matchDate"
+  ).valueAsDate = 
+    getTodayDateString();
+    
+  // Reset MTP
+  document
+    .querySelectorAll(
+      ".mtp-table input"
+    )
+    .forEach(input => {
+
+      input.value = 0;
+
+    });
+
+  // No roster yet
   if (
     !roster ||
     roster.length === 0
   ) {
+
+    updateAllCalculations();
+
+    updateMatchStatus();
+
+    renderOpponentScout();
+    
+    renderOpponentMTPCard();
 
     showStatus(
       `No saved roster found for ${opponent}.`,
       "info"
     );
 
-    updateScoutingPreview();
-   
- console.log(
-  "Roster loaded:",
-  JSON.stringify(roster, null, 2)
-);   
-
     return;
 
   }
 
-  // Rebuild roster from storage
+  // Load jerseys only
   roster.forEach(player => {
 
-    console.log(
-    "Loading player:",
-    player
-  );
-
     createRosterRow(
-      player.jersey,
-      player
+      player.jersey
     );
 
   });
 
   updateAllCalculations();
+
+  updateScoutingPreview();
+
+  renderOpponentScout();
+
+  updateMatchStatus();
 
 }
 
@@ -554,6 +815,8 @@ console.log(
     row
   );
 
+  renderOpponentScout();
+
 }
 
 function handleRosterTableClick(
@@ -584,6 +847,38 @@ function handleRosterTableClick(
 
   openDeleteModal(
     jersey
+  );
+
+}
+
+function newMatch() {
+
+  currentMatchId = null;
+
+  matchDirty = false;
+
+  document.getElementById(
+      "matchDate"
+    ).value =
+      getTodayDateString();
+
+  loadRoster();
+
+  clearMtpInputs();
+
+  updateAllCalculations();
+
+  updateScoutingPreview();
+
+  renderOpponentScout();
+
+  renderOpponentMTPCard();
+
+  updateMatchStatus();
+
+  showStatus(
+    "Ready for a new match.",
+    "success"
   );
 
 }
@@ -691,6 +986,327 @@ function calculateRow(row) {
 // Scouting
 // ============================================
 
+function renderOpponentScout() {
+
+  const opponent =
+    document.getElementById(
+      "opponentSelect"
+    ).value;
+
+  const matches =
+    getMatches().filter(
+      match =>
+        match.opponent === opponent
+    );
+
+  const players = {};
+
+  matches.forEach(match => {
+
+    match.players.forEach(player => {
+
+      if (
+        !players[player.jersey]
+      ) {
+
+        players[player.jersey] = {
+
+          attempts: 0,
+
+          weightedPoints: 0
+
+        };
+
+      }
+
+      const attempts =
+        player.r0 +
+        player.r1 +
+        player.r2 +
+        player.r3;
+
+      const weightedPoints =
+        player.r1 +
+        (player.r2 * 2) +
+        (player.r3 * 3);
+
+      players[
+        player.jersey
+      ].attempts += attempts;
+
+      players[
+        player.jersey
+      ].weightedPoints +=
+        weightedPoints;
+
+    });
+
+  });
+
+  const MIN_ATTEMPTS = 5;
+
+  const rankings =
+    Object.entries(players)
+
+      .map(
+        ([jersey, data]) => {
+
+          return {
+
+            jersey,
+
+            attempts:
+              data.attempts,
+
+            average:
+              data.attempts > 0
+                ? data.weightedPoints /
+                  data.attempts
+                : 0
+
+          };
+
+        }
+      )
+
+      .filter(
+        player =>
+          player.attempts >=
+          MIN_ATTEMPTS
+      )
+
+      .sort(
+        (a, b) => {
+
+          const diff =
+            a.average -
+            b.average;
+
+          // If averages are close,
+          // trust the larger sample.
+
+          if (
+            Math.abs(diff) < 0.10
+          ) {
+
+            return (
+              b.attempts -
+              a.attempts
+            );
+
+          }
+
+          return diff;
+
+        }
+      );
+
+  console.log(
+    "Scout Rankings",
+    rankings
+  );
+
+  buildScoutUI(
+    rankings
+  );
+
+}
+
+function buildScoutUI(rankings) {
+
+  const scoutContainer =
+    document.getElementById(
+      "opponentScout"
+    );
+
+  const freeformOrder =
+    document.getElementById(
+      "freeformOrder"
+    );
+
+  const serveTarget =
+    document.getElementById(
+      "serveTarget"
+    );
+
+  const serveSummary =
+    document.getElementById(
+      "serveSummary"
+    );
+
+  if (
+    !scoutContainer ||
+    !freeformOrder ||
+    !serveTarget ||
+    !serveSummary
+  ) {
+    return;
+  }
+
+  // No data available
+  if (
+    rankings.length === 0
+  ) {
+
+    scoutContainer.innerHTML = `
+      <div class="helper">
+        No scouting data available.
+      </div>
+    `;
+
+    freeformOrder.textContent = "No scouting data available";
+
+    serveTarget.textContent = "NEW";
+
+    serveSummary.textContent = "No scouting data available";
+
+    return;
+
+  }
+
+  const primary =
+    rankings[0];
+
+  const secondary =
+    rankings.length > 1
+      ? rankings[1]
+      : null;
+
+  const avoid =
+    rankings[
+      rankings.length - 1
+    ];
+
+  // =====================================
+  // Update Serve Card
+  // =====================================
+
+  serveTarget.textContent =
+    `#${primary.jersey}`;
+
+ const confidence =
+  primary.attempts >= 100
+    ? "Very High"
+    : primary.attempts >= 50
+    ? "High"
+    : primary.attempts >= 20
+    ? "Medium"
+    : "Low";
+
+serveSummary.innerHTML = `
+  Avg ${primary.average.toFixed(2)}
+  <br>
+  ${primary.attempts} Receptions
+  <br>
+  Confidence: ${confidence}
+`;
+
+  // =====================================
+  // Update Freeform Order
+  // =====================================
+
+  freeformOrder.textContent =
+    rankings
+      .map(
+        player =>
+          `#${player.jersey}`
+      )
+      .join("\n");
+
+  // =====================================
+  // Build Opponent Scout HTML
+  // =====================================
+
+  scoutContainer.innerHTML = `
+
+    <div class="good">
+
+      🟢 Primary Target
+
+      <br><br>
+
+      <strong>
+        #${primary.jersey}
+      </strong>
+
+      <br>
+
+      Avg:
+      ${primary.average.toFixed(2)}
+
+      <br>
+
+      Attempts:
+      ${primary.attempts}
+
+    </div>
+
+    ${
+      secondary
+        ? `
+        <div class="panel-section">
+
+          <strong>
+            Secondary Target
+          </strong>
+
+          <br>
+
+          #${secondary.jersey}
+
+          <br>
+
+          Avg:
+          ${secondary.average.toFixed(2)}
+
+          <br>
+
+          Attempts:
+          ${secondary.attempts}
+
+        </div>
+        `
+        : ""
+    }
+
+    <div class="panel-section">
+
+      <strong>
+        🔴 Avoid
+      </strong>
+
+      <br>
+
+      #${avoid.jersey}
+
+      <br>
+
+      Avg:
+      ${avoid.average.toFixed(2)}
+
+      <br>
+
+      Attempts:
+      ${avoid.attempts}
+
+    </div>
+
+    <div class="panel-section">
+
+      <strong>
+        Scouting Pool
+      </strong>
+
+      <br>
+
+      ${rankings.length} players with valid data
+
+    </div>
+
+  `;
+
+}
+
 function updateScoutingPreview() {
 
   const rows =
@@ -783,10 +1399,14 @@ function saveMatch() {
 
   updateMatchStatus();
 
+  renderOpponentScout();
+
+  renderOpponentMTPCard();
+
   renderMatchHistory();
 
   updateDatabaseSummary();
-
+  
   currentMatchId = match.id;
 
   loadMatch(match.id);
@@ -800,10 +1420,6 @@ function saveMatch() {
 
 function saveCurrentRoster() {
 
-    console.log(
-  "Saving roster..."
-);
-
   const opponent =
     document.getElementById(
       "opponentSelect"
@@ -816,6 +1432,7 @@ function saveCurrentRoster() {
 
   const roster =
     [...rows]
+
       .map(row => {
 
         const jerseyCell =
@@ -823,16 +1440,7 @@ function saveCurrentRoster() {
             "td:first-child"
           );
 
-        const ratings =
-          row.querySelectorAll(
-            ".rating"
-          );
-
-        // Skip malformed rows
-        if (
-          !jerseyCell ||
-          ratings.length !== 4
-        ) {
+        if (!jerseyCell) {
 
           console.warn(
             "Skipping invalid roster row",
@@ -851,42 +1459,18 @@ function saveCurrentRoster() {
 
         if (!jersey) {
 
-          console.warn(
-            "Skipping row with empty jersey",
-            row
-          );
-
           return null;
 
         }
 
         return {
 
-          jersey,
-
-          r0:
-            Number(
-              ratings[0].value || 0
-            ),
-
-          r1:
-            Number(
-              ratings[1].value || 0
-            ),
-
-          r2:
-            Number(
-              ratings[2].value || 0
-            ),
-
-          r3:
-            Number(
-              ratings[3].value || 0
-            )
+          jersey
 
         };
 
       })
+
       .filter(Boolean);
 
   const rosters =
@@ -915,57 +1499,86 @@ function buildMatchObject() {
       "#rosterTable tbody tr"
     );
 
-  const players =
-    [];
+  const players = [];
 
-  rows.forEach(
-    row => {
+  rows.forEach(row => {
 
-      const ratings =
-        row.querySelectorAll(
-          ".rating"
-        );
+    const ratings =
+      row.querySelectorAll(
+        ".rating"
+      );
 
-      players.push({
+    players.push({
 
-        jersey:
-          row.children[0]
-            .textContent
-            .replace(
-              "#",
-              ""
-            ),
+      jersey:
+        row.children[0]
+          .textContent
+          .replace("#", "")
+          .trim(),
 
-        r0:
-          Number(
-            ratings[0].value
-          ),
+      r0:
+        Number(
+          ratings[0].value || 0
+        ),
 
-        r1:
-          Number(
-            ratings[1].value
-          ),
+      r1:
+        Number(
+          ratings[1].value || 0
+        ),
 
-        r2:
-          Number(
-            ratings[2].value
-          ),
+      r2:
+        Number(
+          ratings[2].value || 0
+        ),
 
-        r3:
-          Number(
-            ratings[3].value
-          )
+      r3:
+        Number(
+          ratings[3].value || 0
+        )
 
-      });
+    });
 
-    }
-  );
+  });
+
+  // =====================================
+  // Capture MTP
+  // =====================================
+
+  const mtpRows =
+    document.querySelectorAll(
+      ".mtp-table tbody tr"
+    );
+
+  const mtpSets = [];
+
+  mtpRows.forEach(row => {
+
+    const inputs =
+      row.querySelectorAll(
+        "input"
+      );
+
+    mtpSets.push({
+
+      attacksIn:
+        Number(
+          inputs[0].value || 0
+        ),
+
+      srAttempts:
+        Number(
+          inputs[1].value || 0
+        )
+
+    });
+
+  });
 
   return {
 
     id:
-        currentMatchId ?? 
-        crypto.randomUUID(),    
+      currentMatchId ??
+      crypto.randomUUID(),
 
     date:
       document
@@ -981,9 +1594,30 @@ function buildMatchObject() {
         )
         .value,
 
-    players
+    players,
+
+    mtp: {
+
+      sets:
+        mtpSets
+
+    }
 
   };
+
+}
+
+function clearMtpInputs() {
+
+  document
+    .querySelectorAll(
+      ".mtp-table input"
+    )
+    .forEach(input => {
+
+      input.value = 0;
+
+    });
 
 }
 
@@ -1047,6 +1681,227 @@ function updateMatchStatus() {
 }
 
 // ============================================
+// Season MTB
+// ============================================
+
+function loadMtpData(mtp) {
+
+  const rows =
+    document.querySelectorAll(
+      ".mtp-table tbody tr"
+    );
+
+  // Always clear first
+  rows.forEach(row => {
+
+    const inputs =
+      row.querySelectorAll(
+        "input"
+      );
+
+    inputs[0].value = 0;
+    inputs[1].value = 0;
+
+  });
+
+  // Nothing saved
+  if (
+    !mtp ||
+    !mtp.sets
+  ) {
+    return;
+  }
+
+  // Load saved values
+  mtp.sets.forEach(
+    (setData, index) => {
+
+      const row =
+        rows[index];
+
+      if (!row) {
+        return;
+      }
+
+      const inputs =
+        row.querySelectorAll(
+          "input"
+        );
+
+      inputs[0].value =
+        setData.attacksIn ?? 0;
+
+      inputs[1].value =
+        setData.srAttempts ?? 0;
+
+    }
+  );
+
+}
+
+function calculateSeasonMTP() {
+
+  const matches =
+    getMatches();
+
+  let attacks = 0;
+  let receives = 0;
+
+  matches.forEach(match => {
+
+    if (
+      !match.mtp
+    ) {
+      return;
+    }
+
+    match.mtp.sets.forEach(set => {
+
+      attacks +=
+        set.attacksIn;
+
+      receives +=
+        set.srAttempts;
+
+    });
+
+  });
+
+  if (
+    receives === 0
+  ) {
+
+    return null;
+
+  }
+
+  return (
+    attacks /
+    receives
+  ) * 100;
+
+}
+
+function renderOpponentMTPCard() {
+
+  const opponent =
+  document.getElementById(
+    "opponentSelect"
+  ).value;
+
+  const matches =
+    getMatches().filter(
+      match =>
+        match.opponent === opponent
+    );
+
+  let attacks = 0;
+  let receives = 0;
+
+  matches.forEach(match => {
+
+    if (
+      !match.mtp?.sets
+    ) {
+      return;
+    }
+
+    match.mtp.sets.forEach(set => {
+
+      attacks +=
+        Number(
+          set.attacksIn || 0
+        );
+
+      receives +=
+        Number(
+          set.srAttempts || 0
+        );
+
+    });
+
+  });
+
+  const percentElement =
+    document.getElementById(
+      "mtpPercent"
+    );
+
+  const summaryElement =
+    document.getElementById(
+      "mtpSummary"
+    );
+
+  const card =
+    document.getElementById(
+      "mtpCard"
+    );
+
+  if (
+    receives === 0
+  ) {
+
+    percentElement.textContent =
+      "--";
+
+    summaryElement.textContent =
+      "No match data available";
+
+    return;
+
+  }
+
+  const mtp =
+    (
+      attacks /
+      receives
+    ) * 100;
+
+  percentElement.textContent =
+    `${mtp.toFixed(1)}%`;
+
+  summaryElement.textContent =
+  `${attacks} attacks from ${receives} opportunities vs ${opponent}`;
+
+  card.classList.remove(
+    "mtp-excellent",
+    "mtp-good",
+    "mtp-average",
+    "mtp-needs-work"
+  );
+
+  if (mtp >= 80) {
+
+    card.classList.add(
+      "mtp-excellent"
+    );
+
+  }
+  else if (mtp >= 70) {
+
+    card.classList.add(
+      "mtp-good"
+    );
+
+  }
+  else if (mtp >= 60) {
+
+    card.classList.add(
+      "mtp-average"
+    );
+
+  }
+  else {
+
+    card.classList.add(
+      "mtp-needs-work"
+    );
+
+  }
+
+}
+
+// ============================================
 // Match History
 // ============================================
 
@@ -1056,10 +1911,69 @@ function initializeAccordion() {
     .getElementById(
       "matchHistoryToggle"
     )
-    .addEventListener(
+    ?.addEventListener(
       "click",
       toggleMatchHistory
     );
+
+  document
+    .getElementById(
+      "scoutingToggle"
+    )
+    ?.addEventListener(
+      "click",
+      toggleOpponentScout
+    );
+ 
+}
+
+function toggleOpponentScout() {
+
+  const wrapper =
+    document.getElementById(
+      "scoutingWrapper"
+    );
+
+  const button =
+    document.getElementById(
+      "scoutingToggle"
+    );
+
+  const expanded =
+    button.getAttribute(
+      "aria-expanded"
+    ) === "true";
+
+  if (expanded) {
+
+    wrapper.classList.add(
+      "hidden"
+    );
+
+    button.setAttribute(
+      "aria-expanded",
+      "false"
+    );
+
+    button.textContent =
+      "🎯 Scouting Report";
+
+  }
+  else {
+
+    wrapper.classList.remove(
+      "hidden"
+    );
+
+    button.setAttribute(
+      "aria-expanded",
+      "true"
+    );
+
+    button.textContent =
+      "📊 Scouting Report";
+
+  }
 
 }
 
@@ -1143,7 +2057,6 @@ function handleMatchHistoryClick(event) {
 
 }
 
-
 function loadMatch(matchId) {
 
   const matches =
@@ -1165,14 +2078,23 @@ function loadMatch(matchId) {
 
   }
 
+  console.log(
+    "Loaded Match:",
+    match
+  );
+
+  // =====================================
+  // Enter Historical Match Mode
+  // =====================================
+
   currentMatchId =
     match.id;
 
-  updateMatchStatus();  
+  matchDirty = false;
 
-  /*setEditMode(
-    "Editing Historical Match"
-    );*/
+  // =====================================
+  // Update Header Fields
+  // =====================================
 
   document.getElementById(
     "matchDate"
@@ -1184,12 +2106,20 @@ function loadMatch(matchId) {
   ).value =
     match.opponent || "";
 
+  // =====================================
+  // Clear Existing Roster
+  // =====================================
+
   const tbody =
     document.querySelector(
       "#rosterTable tbody"
     );
 
   tbody.innerHTML = "";
+
+  // =====================================
+  // Rebuild Roster + Ratings
+  // =====================================
 
   match.players.forEach(
     player => {
@@ -1202,7 +2132,32 @@ function loadMatch(matchId) {
     }
   );
 
+  // =====================================
+  // Restore MTP
+  // =====================================
+
+  loadMtpData(
+    match.mtp
+  );
+  
+  renderOpponentMTPCard();
+
+
+  // =====================================
+  // Refresh UI
+  // =====================================
+
   updateAllCalculations();
+
+  updateScoutingPreview();
+
+  renderOpponentScout();
+
+  updateMatchStatus();
+
+  // =====================================
+  // Highlight History Item
+  // =====================================
 
   document
     .querySelectorAll(
@@ -1214,13 +2169,22 @@ function loadMatch(matchId) {
       )
     );
 
-  document
-    .querySelector(
+  const selected =
+    document.querySelector(
       `[data-id="${matchId}"]`
-    )
-    ?.classList.add(
+    );
+
+  if (selected) {
+
+    selected.classList.add(
       "active"
     );
+
+  }
+
+  // =====================================
+  // Notify User
+  // =====================================
 
   showStatus(
     `Loaded ${match.opponent}`,
@@ -1228,7 +2192,6 @@ function loadMatch(matchId) {
   );
 
 }
-
 
 function saveMatchRecord(match) {
 
@@ -1355,9 +2318,20 @@ function renderMatchHistory() {
       .reverse()
       .map(match => {
 
+        const [
+          year,
+          month,
+          day
+        ] =
+          match.date
+            .split("-")
+            .map(Number);
+
         const date =
           new Date(
-            match.date
+            year,
+            month - 1,
+            day
           );
 
         const formatted =
@@ -1391,5 +2365,31 @@ function renderMatchHistory() {
 
       })
       .join("");
+
+}
+
+// ============================================
+// Helpers
+// ============================================
+
+function getTodayDateString() {
+
+  const today =
+    new Date();
+
+  const year =
+    today.getFullYear();
+
+  const month =
+    String(
+      today.getMonth() + 1
+    ).padStart(2, "0");
+
+  const day =
+    String(
+      today.getDate()
+    ).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
 
 }

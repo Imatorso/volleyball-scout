@@ -124,35 +124,35 @@
 
         <div class="form-row">
 
-          <div>
+          <div class="form-row">
 
-            <label for="opponentSelect">
-              Opponent
-            </label>
+            <div class="opponent-picker">
 
-            <select id="opponentSelect">
+              <label for="opponentSelect">
+                Opponent
+              </label>
 
-              <option>
-                Maverick Broncos
-              </option>
+              <div class="opponent-row">
 
-              <option>
-                Titans Ice
-              </option>
+                <select id="opponentSelect">
+                </select>
 
-              <option>
-                Smash Raiders Ignite
-              </option>
+                <button
+                  id="addOpponentBtn"
+                  class="secondary-btn"
+                  type="button">
 
-              <option>
-                FCVC Helios
-              </option>
+                  ➕ New
 
-            </select>
+                </button>
+
+              </div>
+
+            </div>
 
           </div>
 
-          <div>
+          <div class="date-picker">
 
             <label for="matchDate">
               Date
@@ -299,6 +299,14 @@
 
         </button>
 
+        <button
+          id="newMatchBtn"
+          class="secondary-btn">
+
+          ➕ New Match
+
+        </button>
+
       </section>
 
       <!-- ==============================
@@ -332,40 +340,72 @@
           </div>
 
         </div>
+        
+        <div
+  id="mtpCard"
+  class="mtp-card">
+
+  <div class="serve-label">
+
+    MTP
+
+  </div>
+
+  <div
+    id="mtpPercent"
+    class="mtp-percent">
+
+    --
+
+  </div>
+
+  <div
+    id="mtpSummary"
+    class="mtp-info">
+
+    No match data available
+
+  </div>
+
+</div>
 
         <div class="panel-section">
 
-          <h3>Freeform Match Prep</h3>
+          <button
+            id="scoutingToggle"
+            class="accordion-button"
+            aria-expanded="false">
 
-          <pre id="freeformOrder">
-#14
-#27
-#9
-#29
-          </pre>
+            🎯 Scouting Report
 
-          <div class="helper">
-            Copy directly to your Freeform sheet
+          </button>
+
+          <div
+            id="scoutingWrapper"
+            class="accordion-content hidden">
+
+            <div id="opponentScout">
+
+              No scouting data available.
+
+            </div>
+
+            <hr>
+
+            <h4>Freeform Match Prep</h4>
+
+            <pre id="freeformOrder">
+        
+            </pre>
+
+            <div class="helper">
+              Copy directly to your Freeform sheet
+            </div>
+
           </div>
 
         </div>
 
-        <div class="panel-section">
-
-          <h3>Confidence</h3>
-
-          <span class="badge">
-            HIGH CONFIDENCE
-          </span>
-
-          <p class="helper">
-
-            42 receptions across
-            multiple matches.
-
-          </p>
-
-        </div>
         <div class="panel-section">
 
         <h3>Database</h3>
@@ -517,6 +557,55 @@
         class="danger-btn">
 
         Delete
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ===================================
+     Add Opponent Modal
+     =================================== -->
+<div
+  id="addOpponentModal"
+  class="modal hidden"
+  role="dialog"
+  aria-modal="true">
+
+  <div class="modal-card">
+
+    <h3>
+      Add Opponent
+    </h3>
+
+    <label>
+
+      Opponent Name
+
+    </label>
+
+    <input
+      id="newOpponentInput"
+      type="text">
+
+    <div class="modal-actions">
+
+      <button
+        id="cancelOpponentBtn"
+        class="secondary-btn">
+
+        Cancel
+
+      </button>
+
+      <button
+        id="saveOpponentBtn"
+        class="primary-btn">
+
+        Add Opponent
 
       </button>
 

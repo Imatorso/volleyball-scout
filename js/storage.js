@@ -7,10 +7,39 @@ const STORAGE_KEYS = {
   MATCHES:
     "vb_matches",
 
+  ROSTERS:
+    "vb_rosters",
+
+  OPPONENTS:
+    "vb_opponents",
+
   SETTINGS:
     "vb_settings"
 
 };
+
+function getOpponents() {
+
+  return JSON.parse(
+    localStorage.getItem(
+      STORAGE_KEYS.OPPONENTS
+    ) || "[]"
+  );
+
+}
+
+function saveOpponents(
+  opponents
+) {
+
+  localStorage.setItem(
+    STORAGE_KEYS.OPPONENTS,
+    JSON.stringify(
+      opponents
+    )
+  );
+
+}
 
 function getMatches() {
 
