@@ -61,6 +61,8 @@ function init() {
 
   updateMatchStatus();  
 
+  initializeNumericInputs();
+
 }
 
 // ============================================
@@ -961,11 +963,13 @@ function createRosterRow(
   jersey,
   data = {}
 ) {
-console.log(
-  "Creating row:",
-  jersey,
-  data
-);
+
+  console.log(
+    "Creating row:",
+    jersey,
+    data
+  );
+
   const tbody =
     document.querySelector(
       "#rosterTable tbody"
@@ -982,32 +986,32 @@ console.log(
     <td>
       <input
         class="stat-input rating"
-        type="number"
-        min="0"
+        type="text"
+        inputmode="numeric"
         value="${data.r0 ?? 0}">
     </td>
 
     <td>
       <input
         class="stat-input rating"
-        type="number"
-        min="0"
+        type="text"
+        inputmode="numeric"
         value="${data.r1 ?? 0}">
     </td>
 
     <td>
       <input
         class="stat-input rating"
-        type="number"
-        min="0"
+        type="text"
+        inputmode="numeric"
         value="${data.r2 ?? 0}">
     </td>
 
     <td>
       <input
         class="stat-input rating"
-        type="number"
-        min="0"
+        type="text"
+        inputmode="numeric"
         value="${data.r3 ?? 0}">
     </td>
 
@@ -1036,8 +1040,6 @@ console.log(
   calculateRow(
     row
   );
-
-  renderOpponentScout();
 
 }
 
@@ -3492,3 +3494,39 @@ function calculateCurrentMatchMTP() {
   };
 
 }
+
+function initializeNumericInputs() {
+
+  document.addEventListener(
+    "click",
+    event => {
+
+      if (
+        event.target.matches(
+          ".stat-input"
+        )
+      ) {
+
+        const input =
+          event.target;
+
+        setTimeout(
+          () => {
+
+            input.setSelectionRange(
+              0,
+              input.value.length
+            );
+
+          },
+          0
+        );
+
+      }
+
+    }
+  );
+
+}
+
+
