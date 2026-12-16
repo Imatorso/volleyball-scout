@@ -5,6 +5,8 @@
 let pendingDeleteRow = null;
 let currentMatchId = null;
 let matchDirty = false;
+let titleTapCount = 0;
+let titleTapTimer = null;
 
 document.addEventListener(
   "DOMContentLoaded",
@@ -62,6 +64,8 @@ function init() {
   updateMatchStatus();  
 
   initializeNumericInputs();
+
+  initializeCoachMenu();
 
 }
 
@@ -287,7 +291,7 @@ document
     "change",
     importSeason
   );  
-
+  
 }
 
 // ============================================
@@ -350,6 +354,147 @@ function initializeKeyboardSupport() {
 
       }
     );
+}
+
+// ============================================
+// Coach Menu Modal
+// ============================================
+
+function initializeCoachMenu() {
+
+  const title =
+    document.getElementById(
+      "appTitle"
+    );
+
+  const menu =
+    document.getElementById(
+      "coachMenu"
+    );
+
+  // Desktop
+  title.addEventListener(
+    "dblclick",
+    (event) => {
+
+      event.stopPropagation();
+
+      menu.classList.toggle(
+        "hidden"
+      );
+
+    }
+  );
+
+  // Touch Devices
+  title.addEventListener(
+    "click",
+    (event) => {
+
+      titleTapCount++;
+
+      clearTimeout(
+        titleTapTimer
+      );
+
+      titleTapTimer =
+        setTimeout(
+          () => {
+
+            titleTapCount = 0;
+
+          },
+          1500
+        );
+
+      if (
+        titleTapCount >= 5
+      ) {
+
+        titleTapCount = 0;
+
+        menu.classList.toggle(
+          "hidden"
+        );
+
+      }
+
+    }
+  );
+
+  // Click Outside To Close
+  document.addEventListener(
+    "click",
+    (event) => {
+
+      if (
+        menu.classList.contains(
+          "hidden"
+        )
+      ) {
+        return;
+      }
+
+      if (
+        title.contains(
+          event.target
+        )
+      ) {
+        return;
+      }
+
+      if (
+        menu.contains(
+          event.target
+        )
+      ) {
+        return;
+      }
+
+      menu.classList.add(
+        "hidden"
+      );
+
+    }
+  );
+
+}
+
+function openCoachMenu() {
+
+  document
+    .getElementById(
+      "coachMenu"
+    )
+    .classList.remove(
+      "hidden"
+    );
+
+}
+
+function closeCoachMenu() {
+
+  document
+    .getElementById(
+      "coachMenu"
+    )
+    .classList.add(
+      "hidden"
+    );
+
+}
+
+function toggleCoachMenu() {
+
+  const menu =
+    document.getElementById(
+      "coachMenu"
+    );
+
+  menu.classList.toggle(
+    "hidden"
+  );
+
 }
 
 // ============================================

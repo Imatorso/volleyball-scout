@@ -152,6 +152,45 @@ th {
   margin-bottom: 1rem;
 }
 
+#appTitle {
+  cursor: pointer;
+  user-select: none;
+}
+
+#titleContainer {
+  position: relative;
+  display: inline-block;
+}
+
+.coach-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 8px;
+  z-index: 1000;
+}
+
+.coach-menu-content {
+  background-color: var(--card-bg, #ffffff);
+  border: 1px solid var(--border-color, #d1d5db);
+  border-radius: 10px;
+  padding: 10px;
+  box-shadow:
+    0 4px 12px rgba(
+      0,
+      0,
+      0,
+      0.15
+    );
+  min-width: 180px;
+}
+
+.coach-menu-version {
+  margin-bottom: 12px;
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+
 .layout {
   display: grid;
   grid-template-columns:
