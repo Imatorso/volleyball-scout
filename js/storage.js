@@ -136,7 +136,8 @@ function saveRosters(
 }
 
 function markBackupComplete(
-  filename
+  filename,
+  matchCount = null
 ) {
 
   localStorage.setItem(
@@ -146,6 +147,7 @@ function markBackupComplete(
 
   localStorage.setItem(
     "vb_match_count_backup",
+    matchCount ??
     getMatches().length
   );
 

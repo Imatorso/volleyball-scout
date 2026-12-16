@@ -22,18 +22,18 @@ function init() {
   initializeKeyboardSupport();
 
   // Seed default opponents once
-  if (
-    getOpponents().length === 0
-  ) {
+  // if (
+  //   getOpponents().length === 0
+  // ) {
 
-    saveOpponents([
-      "Maverick Broncos",
-      "Titans Ice",
-      "Smash Raiders Ignite",
-      "FCVC Helios"
-    ]);
+  //   saveOpponents([
+  //     "Maverick Broncos",
+  //     "Titans Ice",
+  //     "Smash Raiders Ignite",
+  //     "FCVC Helios"
+  //   ]);
 
-  }
+  // }
 
   refreshOpponentSelect();
 
@@ -786,10 +786,6 @@ function closeDeleteModal() {
 
 function confirmDeleteRow() {
 
-    console.log(
-    "Delete Confirmed"
-    );
-
   if (!pendingDeleteRow) {
     return;
   }
@@ -857,10 +853,6 @@ function initializeRosterEvents() {
 
 function loadRoster() {
 
-  console.log(
-    "loadRoster called"
-  );
-
   const opponent =
     document.getElementById(
       "opponentSelect"
@@ -912,11 +904,6 @@ function loadRoster() {
   const roster =
     rosters[opponent];
 
-  console.log(
-    "Roster loaded:",
-    roster
-  );
-
   // No roster exists yet
   if (
     !roster ||
@@ -963,12 +950,6 @@ function createRosterRow(
   jersey,
   data = {}
 ) {
-
-  console.log(
-    "Creating row:",
-    jersey,
-    data
-  );
 
   const tbody =
     document.querySelector(
@@ -1128,8 +1109,6 @@ function updateAllCalculations() {
 
 function calculateRow(row) {
 
-  console.log("Row:", row);
-
   const ratings =
     row.querySelectorAll(".rating");
 
@@ -1138,12 +1117,6 @@ function calculateRow(row) {
 
   const averageCell =
     row.querySelector(".average");
-
-  console.log(
-    ratings.length,
-    attemptsCell,
-    averageCell
-  );
 
   if (
     ratings.length !== 4 ||
@@ -1310,11 +1283,6 @@ function renderOpponentScout() {
 
         }
       );
-
-  console.log(
-    "Scout Rankings",
-    rankings
-  );
 
   buildScoutUI(
     rankings
@@ -1652,6 +1620,8 @@ function saveMatch() {
 
   renderSeasonDashboard();
 
+  renderBackupStatus();
+
   // Reload saved match so UI
   // reflects the persisted version
   loadMatch(
@@ -1731,13 +1701,7 @@ function saveCurrentRoster() {
   saveRosters(
     rosters
   );
-
-  console.log(
-    "Roster Saved:",
-    opponent,
-    roster
-  );
-
+  
 }
 
 
@@ -2372,11 +2336,6 @@ function handleMatchHistoryClick(event) {
   const matchId =
     item.dataset.id;
 
-  console.log(
-    "Loading Match:",
-    matchId
-  );
-
   showStatus(
     `Loading match ${matchId}`,
     "info"
@@ -2408,11 +2367,6 @@ function loadMatch(matchId) {
     return;
 
   }
-
-  console.log(
-    "Loaded Match:",
-    match
-  );
 
   // =====================================
   // Enter Historical Match Mode
@@ -3194,6 +3148,11 @@ function importSeason(event) {
 
         importSeasonData(
           data
+        );
+
+        markBackupComplete(
+          file.name,
+          data.matches?.length || 0
         );
 
         refreshOpponentSelect();
