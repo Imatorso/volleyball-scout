@@ -56,15 +56,57 @@
 
         <div class="coach-menu-content">
 
-          <div class="coach-menu-version">
-            Version 1.0.4
+          <div class="coach-menu-header">
+            <strong>🛠️ Coach Tools</strong>
+            <span
+              id="appVersion"
+              class="coach-menu-version">
+              v...
+            </span>
           </div>
+
+          <button
+            id="refreshAppBtn"
+            class="secondary-btn"
+            type="button">
+            🔄 Refresh App
+          </button>
+
+          <button
+            id="checkUpdatesBtn"
+            class="secondary-btn"
+            type="button">
+            📥 Check For Updates
+          </button>
+
+          <div
+            id="coachUpdateStatus"
+            class="coach-update-status hidden"
+            role="status"
+            aria-live="polite">
+          </div>
+
+          <button
+            id="installUpdateBtn"
+            class="primary-btn hidden"
+            type="button">
+            ⬇️ Install Update
+          </button>
+
+          <div class="coach-menu-divider"></div>
+
+          <button
+            id="clearLocalDataBtn"
+            class="danger-btn"
+            type="button">
+            🗑️ Clear Local Data
+          </button>
 
         </div>
 
       </div>
 
-    </div>
+      </div>
 
       <button
         id="themeToggle"
@@ -768,6 +810,137 @@
   </div>
 
 </div>
+
+<!-- ===================================
+     Clear Local Data Dialog
+     =================================== -->
+
+<dialog
+  id="clearDataDialog"
+  class="clear-data-dialog"
+  aria-labelledby="clearDataTitle">
+
+  <div class="clear-data-content">
+
+    <h3 id="clearDataTitle">
+      🗑️ Clear Local Data
+    </h3>
+
+    <div class="clear-data-warning">
+      ⚠️ This action cannot be undone!
+    </div>
+
+    <p>
+      You are about to permanently delete:
+    </p>
+
+    <ul>
+      <li>
+        <strong id="clearDataMatchCount">0</strong>
+        saved matches
+      </li>
+      <li>All opponent rosters</li>
+      <li>All opponent profiles</li>
+      <li>App settings</li>
+      <li>Backup tracking information</li>
+    </ul>
+
+    <p class="clear-data-note">
+      Your previously exported JSON backup files
+      will not be deleted.
+    </p>
+
+    <label class="clear-data-checkbox">
+      <input
+        type="checkbox"
+        id="confirmClearData">
+
+      <span>
+        I understand this will permanently
+        delete my local scouting data.
+      </span>
+    </label>
+
+    <div class="modal-actions">
+
+      <button
+        id="cancelClearDataBtn"
+        class="secondary-btn"
+        type="button">
+        Cancel
+      </button>
+
+      <button
+        id="confirmClearDataBtn"
+        class="danger-btn"
+        type="button"
+        disabled>
+        Clear All Data
+      </button>
+
+    </div>
+
+  </div>
+
+</dialog>
+
+<!-- ===================================
+     Install Update Dialog
+     =================================== -->
+
+<dialog
+  id="installUpdateDialog"
+  class="clear-data-dialog"
+  aria-labelledby="installUpdateTitle">
+
+  <div class="clear-data-content">
+
+    <h3 id="installUpdateTitle">
+      ⬇️ Install Update
+    </h3>
+
+    <div class="clear-data-note">
+      ✅ A new version of Volleyball Scout
+      is ready to install.
+    </div>
+
+    <p>
+      Installing the update will:
+    </p>
+
+    <ul>
+      <li>Activate the new application version</li>
+      <li>Refresh Volleyball Scout</li>
+      <li>Preserve saved matches and rosters</li>
+      <li>Preserve your backup information</li>
+    </ul>
+
+    <div class="clear-data-warning">
+      ⚠️ Save any match currently being edited
+      before continuing.
+    </div>
+
+    <div class="modal-actions">
+
+      <button
+        id="cancelInstallUpdateBtn"
+        class="secondary-btn"
+        type="button">
+        Not Now
+      </button>
+
+      <button
+        id="confirmInstallUpdateBtn"
+        class="primary-btn"
+        type="button">
+        Install Now
+      </button>
+
+    </div>
+
+  </div>
+
+</dialog>
 
   <!-- ===================================
        JavaScript Modules

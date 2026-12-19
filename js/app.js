@@ -52,20 +52,16 @@ function init() {
     }
 
   renderOpponentMTPCard();
-
   renderBackupStatus();
-
   renderSeasonDashboard();
-
   renderMatchHistory();
-
   initializeAccordion();
-
   updateMatchStatus();  
-
   initializeNumericInputs();
-
   initializeCoachMenu();
+  initializeClearDataDialog();
+  showUpdateSuccessMessage();
+  displayAppVersion();
 
 }
 
@@ -357,106 +353,555 @@ function initializeKeyboardSupport() {
 }
 
 // ============================================
+// Refresh Application
+// ============================================
+
+function refreshApp() {
+
+  // Close the Coach Tools menu
+  closeCoachMenu();
+
+  // Reload the current application
+  window.location.reload();
+
+}
+
+// ============================================
+// Coach Tools Update Status
+// ============================================
+
+function showCoachUpdateStatus(
+  message,
+  type = "info"
+) {
+
+  const status =
+    document.getElementById(
+      "coachUpdateStatus"
+    );
+
+  if (!status) {
+    return;
+  }
+
+  status.className =
+    `coach-update-status ${type}`;
+
+  status.textContent = message;
+
+}
+
+// ============================================
+// Check For Updates
+// ============================================
+
+async function checkForUpdates() {
+
+  const button =
+    document.getElementById("checkUpdatesBtn");
+
+  const installButton =
+    document.getElementById("installUpdateBtn");
+
+  if (installButton) {
+    installButton.classList.add("hidden");
+  }
+
+  if (button) {
+    button.disabled = true;
+    button.textContent = "🔍 Checking...";
+  }
+
+  showCoachUpdateStatus(
+    "🔍 Checking for updates...",
+    "checking"
+  );
+
+  try {
+
+    if (!("serviceWorker" in navigator)) {
+
+      showCoachUpdateStatus(
+        "Updates aren't supported by this browser.",
+        "error"
+      );
+
+      return;
+    }
+
+    const registration =
+      await navigator.serviceWorker.getRegistration();
+
+    if (!registration) {
+
+      showCoachUpdateStatus(
+        "No service worker is registered.",
+        "error"
+      );
+
+      return;
+    }
+
+    // Check for an updated service worker
+    await registration.update();
+
+    // Check for a waiting update
+    if (registration.waiting) {
+
+      showCoachUpdateStatus(
+        "✅ An update is ready to install.",
+        "success"
+      );
+
+      if (installButton) {
+        installButton.classList.remove("hidden");
+      }
+
+      return;
+    }
+
+    // Check whether an update is installing
+    if (registration.installing) {
+
+      const worker = registration.installing;
+
+      await new Promise(resolve => {
+
+        if (
+          worker.state === "installed" ||
+          worker.state === "redundant"
+        ) {
+          resolve();
+          return;
+        }
+
+        const timeout = setTimeout(
+          resolve,
+          10000
+        );
+
+        worker.addEventListener(
+          "statechange",
+          () => {
+
+            if (
+              worker.state === "installed" ||
+              worker.state === "redundant"
+            ) {
+
+              clearTimeout(timeout);
+              resolve();
+
+            }
+
+          }
+        );
+
+      });
+
+      if (registration.waiting) {
+
+        showCoachUpdateStatus(
+          "✅ An update is ready to install.",
+          "success"
+        );
+
+        if (installButton) {
+          installButton.classList.remove("hidden");
+        }
+
+        return;
+      }
+
+      if (registration.installing) {
+
+        showCoachUpdateStatus(
+          "Update still downloading. Try again shortly.",
+          "info"
+        );
+
+        return;
+      }
+
+    }
+
+    // No update found
+    showCoachUpdateStatus(
+      "✅ App is up to date.",
+      "success"
+    );
+
+  }
+  catch (error) {
+
+    console.error(
+      "Update check failed:",
+      error
+    );
+
+    showCoachUpdateStatus(
+      "⚠️ Unable to check for updates. Check your connection.",
+      "error"
+    );
+
+  }
+  finally {
+
+    if (button) {
+
+      button.disabled = false;
+
+      button.textContent =
+        "📥 Check For Updates";
+
+    }
+
+  }
+
+}
+
+// ============================================
+// Install Update Dialog
+// ============================================
+
+function openInstallUpdateDialog() {
+
+  const dialog =
+    document.getElementById("installUpdateDialog");
+
+  closeCoachMenu();
+
+  dialog.showModal();
+
+}
+
+function closeInstallUpdateDialog() {
+
+  const dialog =
+    document.getElementById("installUpdateDialog");
+
+  dialog.close();
+
+}
+
+// ============================================
+// Install Application Update
+// ============================================
+
+async function installApplicationUpdate() {
+
+  const registration =
+    await navigator.serviceWorker.getRegistration();
+
+  if (!registration || !registration.waiting) {
+
+    closeInstallUpdateDialog();
+
+    showStatus(
+      "No update is waiting to install.",
+      "info"
+    );
+
+    return;
+  }
+
+  // Close confirmation dialog
+  closeInstallUpdateDialog();
+
+  // Reload when the new worker takes control
+  navigator.serviceWorker.addEventListener(
+    "controllerchange",
+    () => {
+
+      // Remember that an update just completed
+      sessionStorage.setItem(
+        "vb_update_success",
+        "true"
+      );
+
+      // Reload with the new application version
+      window.location.reload();
+
+    },
+    { once: true }
+  );
+
+  // Tell waiting worker to activate
+  registration.waiting.postMessage({
+    type: "SKIP_WAITING"
+  });
+
+}
+
+// ============================================
+// Show Update Success Message
+// ============================================
+
+function showUpdateSuccessMessage() {
+
+  const updated =
+    sessionStorage.getItem(
+      "vb_update_success"
+    );
+
+  if (updated !== "true") {
+    return;
+  }
+
+  // Clear the flag so it only displays once
+  sessionStorage.removeItem(
+    "vb_update_success"
+  );
+
+  showStatus(
+    "✅ Volleyball Scout updated successfully!",
+    "success"
+  );
+
+}
+
+// ============================================
+// Display Application Version
+// ============================================
+
+async function displayAppVersion() {
+
+  const versionElement =
+    document.getElementById("appVersion");
+
+  if (!versionElement) {
+    return;
+  }
+
+  versionElement.textContent = "v...";
+
+  if (!("serviceWorker" in navigator)) {
+    versionElement.textContent = "Version unavailable";
+    return;
+  }
+
+  try {
+
+    // Get the worker controlling this page
+    const worker =
+      navigator.serviceWorker.controller;
+
+    if (!worker) {
+      versionElement.textContent = "Version unavailable";
+      return;
+    }
+
+    const channel = new MessageChannel();
+
+    const version = await new Promise(
+      (resolve, reject) => {
+
+        const timeout = setTimeout(() => {
+          reject(new Error("Version request timed out"));
+        }, 3000);
+
+        channel.port1.onmessage = event => {
+
+          clearTimeout(timeout);
+
+          resolve(event.data?.version);
+
+        };
+
+        worker.postMessage(
+          { type: "GET_VERSION" },
+          [channel.port2]
+        );
+
+      }
+    );
+
+    versionElement.textContent =
+      version ? `v${version}` : "Version unavailable";
+
+  }
+  catch (error) {
+
+    console.warn(
+      "Unable to retrieve application version:",
+      error
+    );
+
+    versionElement.textContent =
+      "Version unavailable";
+
+  }
+
+}
+
+// ============================================
 // Coach Menu Modal
 // ============================================
 
 function initializeCoachMenu() {
 
   const title =
-    document.getElementById(
-      "appTitle"
-    );
+    document.getElementById("appTitle");
 
   const menu =
-    document.getElementById(
-      "coachMenu"
+    document.getElementById("coachMenu");
+
+  if (!title || !menu) {
+    console.error("Coach menu elements not found.");
+    return;
+  }
+
+  // =====================================
+  // Desktop: Double-click title
+  // =====================================
+  title.addEventListener("dblclick", (event) => {
+
+    event.stopPropagation();
+
+    titleTapCount = 0;
+    clearTimeout(titleTapTimer);
+
+    menu.classList.toggle("hidden");
+
+  });
+
+  // =====================================
+  // iPad: Five taps on title
+  // =====================================
+  title.addEventListener("pointerup", (event) => {
+
+    // Only count actual touch interactions
+    if (event.pointerType !== "touch") {
+      return;
+    }
+
+    titleTapCount++;
+
+    clearTimeout(titleTapTimer);
+
+    titleTapTimer = setTimeout(() => {
+      titleTapCount = 0;
+    }, 1500);
+
+    if (titleTapCount >= 5) {
+
+      titleTapCount = 0;
+
+      clearTimeout(titleTapTimer);
+
+      menu.classList.toggle("hidden");
+
+    }
+
+  });
+
+  // =====================================
+  // Click outside to close
+  // =====================================
+  document.addEventListener("click", (event) => {
+
+    if (menu.classList.contains("hidden")) {
+      return;
+    }
+
+    if (title.contains(event.target)) {
+      return;
+    }
+
+    if (menu.contains(event.target)) {
+      return;
+    }
+
+    menu.classList.add("hidden");
+
+  });
+
+  // =====================================
+  // Clear Local Data
+  // =====================================
+  const clearButton =
+    document.getElementById("clearLocalDataBtn");
+
+  if (clearButton) {
+
+    clearButton.addEventListener(
+      "click",
+      openClearLocalDataModal
     );
 
-  // Desktop
-  title.addEventListener(
-    "dblclick",
-    (event) => {
+  }
 
-      event.stopPropagation();
+  // =====================================
+  // Refresh App Button
+  // =====================================
 
-      menu.classList.toggle(
-        "hidden"
-      );
+  const refreshButton =
+    document.getElementById("refreshAppBtn");
 
-    }
-  );
+  if (refreshButton) {
 
-  // Touch Devices
-  title.addEventListener(
-    "click",
-    (event) => {
+    refreshButton.addEventListener(
+      "click",
+      refreshApp
+    );
 
-      titleTapCount++;
+  }
 
-      clearTimeout(
-        titleTapTimer
-      );
+  // =====================================
+  // Check For Updates Button
+  // =====================================
 
-      titleTapTimer =
-        setTimeout(
-          () => {
+  const updateButton =
+    document.getElementById("checkUpdatesBtn");
 
-            titleTapCount = 0;
+  if (updateButton) {
 
-          },
-          1500
-        );
+    updateButton.addEventListener(
+      "click",
+      checkForUpdates
+    );
 
-      if (
-        titleTapCount >= 5
-      ) {
+  }
 
-        titleTapCount = 0;
+  // =====================================
+  // Install Update Controls
+  // =====================================
 
-        menu.classList.toggle(
-          "hidden"
-        );
+  const installButton =
+    document.getElementById("installUpdateBtn");
 
-      }
+  const cancelInstallButton =
+    document.getElementById("cancelInstallUpdateBtn");
 
-    }
-  );
+  const confirmInstallButton =
+    document.getElementById("confirmInstallUpdateBtn");
 
-  // Click Outside To Close
-  document.addEventListener(
-    "click",
-    (event) => {
+  if (installButton) {
 
-      if (
-        menu.classList.contains(
-          "hidden"
-        )
-      ) {
-        return;
-      }
+    installButton.addEventListener(
+      "click",
+      openInstallUpdateDialog
+    );
 
-      if (
-        title.contains(
-          event.target
-        )
-      ) {
-        return;
-      }
+  }
 
-      if (
-        menu.contains(
-          event.target
-        )
-      ) {
-        return;
-      }
+  if (cancelInstallButton) {
 
-      menu.classList.add(
-        "hidden"
-      );
+    cancelInstallButton.addEventListener(
+      "click",
+      closeInstallUpdateDialog
+    );
 
-    }
-  );
+  }
+
+  if (confirmInstallButton) {
+
+    confirmInstallButton.addEventListener(
+      "click",
+      installApplicationUpdate
+    );
+
+  }
 
 }
 
@@ -481,6 +926,110 @@ function closeCoachMenu() {
     .classList.add(
       "hidden"
     );
+
+}
+
+// ============================================
+// Clear Local Data Dialog
+// ============================================
+
+function openClearLocalDataModal() {
+
+  const dialog =
+    document.getElementById("clearDataDialog");
+
+  const checkbox =
+    document.getElementById("confirmClearData");
+
+  const confirmButton =
+    document.getElementById("confirmClearDataBtn");
+
+  const matchCount =
+    document.getElementById("clearDataMatchCount");
+
+  // Reset confirmation state
+  checkbox.checked = false;
+  confirmButton.disabled = true;
+
+  // Display current match count
+  matchCount.textContent = getMatches().length;
+
+  // Close Coach Tools menu
+  closeCoachMenu();
+
+  // Show confirmation dialog
+  dialog.showModal();
+
+}
+
+function closeClearLocalDataModal() {
+
+  const dialog =
+    document.getElementById("clearDataDialog");
+
+  dialog.close();
+
+}
+
+function clearLocalData() {
+
+  const checkbox =
+    document.getElementById("confirmClearData");
+
+  // Safety check
+  if (!checkbox.checked) {
+    return;
+  }
+
+  const keysToRemove = [
+    STORAGE_KEYS.MATCHES,
+    STORAGE_KEYS.ROSTERS,
+    STORAGE_KEYS.OPPONENTS,
+    STORAGE_KEYS.SETTINGS,
+    "vb_last_backup",
+    "vb_match_count_backup",
+    "vb_last_backup_file"
+  ];
+
+  // Remove Volleyball Scout data only
+  keysToRemove.forEach(key => {
+    localStorage.removeItem(key);
+  });
+
+  // Reload application
+  window.location.reload();
+
+}
+
+function initializeClearDataDialog() {
+
+  const checkbox =
+    document.getElementById("confirmClearData");
+
+  const confirmButton =
+    document.getElementById("confirmClearDataBtn");
+
+  const cancelButton =
+    document.getElementById("cancelClearDataBtn");
+
+  // Enable deletion only after acknowledgement
+  checkbox.addEventListener("change", () => {
+
+    confirmButton.disabled = !checkbox.checked;
+
+  });
+
+  // Cancel
+  cancelButton.addEventListener(
+    "click",
+    closeClearLocalDataModal
+  );
+
+  // Confirm deletion
+  confirmButton.addEventListener(
+    "click",
+    clearLocalData
+  );
 
 }
 

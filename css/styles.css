@@ -162,33 +162,108 @@ th {
   display: inline-block;
 }
 
+/* ============================================
+   Coach Tools Menu
+   ============================================ */
+
 .coach-menu {
   position: absolute;
   top: 100%;
   left: 0;
   margin-top: 8px;
   z-index: 1000;
+
+  width: 260px;
+  max-width: calc(100vw - 32px);
+
+  border-radius: 14px;
+
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.18);
 }
 
 .coach-menu-content {
-  background-color: var(--card-bg, #ffffff);
-  border: 1px solid var(--border-color, #d1d5db);
-  border-radius: 10px;
-  padding: 10px;
-  box-shadow:
-    0 4px 12px rgba(
-      0,
-      0,
-      0,
-      0.15
-    );
-  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  padding: 14px;
+
+  background: var(--card);
+  color: var(--text);
+
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+/* Header */
+
+.coach-menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  padding-bottom: 10px;
+  margin-bottom: 4px;
+
+  border-bottom: 1px solid var(--border);
+
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .coach-menu-version {
-  margin-bottom: 12px;
-  font-size: 0.9rem;
-  opacity: 0.75;
+  font-size: 11px;
+  font-weight: 500;
+
+  color: var(--muted);
+
+  white-space: nowrap;
+}
+
+/* Menu Buttons */
+
+.coach-menu-content button {
+  display: block;
+
+  width: 100%;
+  min-height: 44px;
+
+  margin: 0;
+  padding: 10px 12px;
+
+  border-radius: 9px;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  text-align: left;
+
+  cursor: pointer;
+}
+
+/* Destructive Action Divider */
+
+.coach-menu-divider {
+  height: 1px;
+
+  background: var(--border);
+
+  margin: 4px 0;
+}
+
+/* Hidden State */
+
+.coach-menu.hidden {
+  display: none;
+}
+
+/* Menu Keyboard Focus */
+
+.coach-menu-content button:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .layout {
@@ -1154,4 +1229,172 @@ pre {
 
   color: var(--muted);
 
+}
+
+/* ============================================
+   Clear Local Data Dialog
+   ============================================ */
+
+.clear-data-dialog {
+  width: min(420px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+
+  padding: 0;
+
+  background: var(--card);
+  color: var(--text);
+
+  border: 1px solid var(--border);
+  border-radius: 16px;
+
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.25);
+
+  overflow-y: auto;
+}
+
+.clear-data-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.clear-data-content {
+  padding: 22px;
+}
+
+.clear-data-content h3 {
+  margin: 0 0 18px;
+  font-size: 1.15rem;
+}
+
+.clear-data-warning {
+  padding: 12px;
+
+  background: var(--bad-bg);
+  color: var(--bad-text);
+
+  border-radius: 10px;
+
+  font-weight: 700;
+}
+
+.clear-data-content ul {
+  padding-left: 24px;
+  line-height: 1.8;
+}
+
+.clear-data-note {
+  padding: 12px;
+
+  background: var(--good-bg);
+  color: var(--good-text);
+
+  border-radius: 10px;
+
+  font-size: 0.9rem;
+}
+
+.clear-data-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+
+  margin-top: 18px;
+  padding: 14px;
+
+  border: 1px solid var(--border);
+  border-radius: 10px;
+
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.clear-data-checkbox input {
+  flex: 0 0 auto;
+
+  width: 20px;
+  height: 20px;
+
+  margin: 1px 0 0;
+  accent-color: var(--primary);
+}
+
+.clear-data-dialog .modal-actions {
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.clear-data-dialog button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.clear-data-dialog button:not(:disabled) {
+  cursor: pointer;
+}
+
+/* ============================================
+   Coach Tools Update Status
+   ============================================ */
+
+.coach-update-status {
+  padding: 11px 12px;
+  padding-left: 32px;
+
+  border-radius: 9px;
+
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.5;
+
+  text-indent: -20px;
+  overflow-wrap: anywhere;
+}
+
+/* Checking */
+
+.coach-update-status.checking {
+  background: var(--card);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+/* Success */
+
+.coach-update-status.success {
+  background: var(--good-bg);
+  color: var(--good-text);
+}
+
+/* Information */
+
+.coach-update-status.info {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+
+/* Error */
+
+.coach-update-status.error {
+  background: var(--bad-bg);
+  color: var(--bad-text);
+}
+
+/* Hidden */
+
+.coach-update-status.hidden {
+  display: none;
+}
+
+/* ============================================
+   Install Update Button
+   ============================================ */
+
+#installUpdateBtn {
+  width: 100%;
+  min-height: 44px;
+  text-align: center;
+}
+
+#installUpdateBtn.hidden {
+  display: none;
 }
