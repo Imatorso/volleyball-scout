@@ -1418,16 +1418,36 @@ pre {
 
 /* ============================================
    Scout Clicker Feedback
+   Roster and MTP
    ============================================ */
 
-#rosterTable input.rating.stat-increment {
+#rosterTable input.rating.stat-increment,
+.mtp-table input.stat-input.stat-increment {
   background: var(--good-bg);
   color: var(--good-text);
   border-color: var(--good-text);
 }
 
-#rosterTable input.rating.stat-decrement {
+#rosterTable input.rating.stat-decrement,
+.mtp-table input.stat-input.stat-decrement {
   background: var(--bad-bg);
   color: var(--bad-text);
   border-color: var(--bad-text);
+}
+
+/* ============================================
+   Touch-Friendly MTP Inputs
+   ============================================ */
+
+.mtp-table input.stat-input {
+  touch-action: manipulation;
+}
+
+@media (pointer: coarse) {
+
+  .mtp-table input.stat-input {
+    cursor: pointer;
+    -webkit-touch-callout: none;
+  }
+
 }

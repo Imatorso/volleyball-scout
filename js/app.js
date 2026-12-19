@@ -60,6 +60,7 @@ function init() {
   initializeNumericInputs();
   initializeStatInputValidation();
   initializeRosterClickers();
+  initializeMtpEvents();
   initializeCoachMenu();
   initializeClearDataDialog();
   showUpdateSuccessMessage();
@@ -4312,17 +4313,18 @@ function initializeStatInputValidation() {
 // Roster Scout Clickers
 // ============================================
 
+// ============================================
+// Scout Clickers: Roster and MTP
+// ============================================
+
 function initializeRosterClickers() {
-
-  const table =
-    document.getElementById("rosterTable");
-
-  if (!table) {
-    return;
-  }
 
   const DOUBLE_TAP_MS = 300;
   const MOVE_TOLERANCE = 12;
+
+  const CLICKER_SELECTOR =
+    "#rosterTable input.rating, " +
+    ".mtp-table input.stat-input";
 
   let activeTouch = null;
   let pendingTap = null;
@@ -4345,15 +4347,12 @@ function initializeRosterClickers() {
 
     input.value = String(next);
 
-    // Trigger existing roster calculations
-    // and match change tracking.
     input.dispatchEvent(
       new Event("input", {
         bubbles: true
       })
     );
 
-    // Visual feedback
     flashStat(input, amount);
   }
 
@@ -4368,7 +4367,6 @@ function initializeRosterClickers() {
       "stat-decrement"
     );
 
-    // Restart animation if tapped repeatedly
     void input.offsetWidth;
 
     const flashClass =
@@ -4412,7 +4410,7 @@ function initializeRosterClickers() {
   // Touch Begins
   // =====================================
 
-  table.addEventListener(
+  document.addEventListener(
     "touchstart",
     event => {
 
@@ -4422,14 +4420,13 @@ function initializeRosterClickers() {
       }
 
       const input =
-        event.target.closest("input.rating");
+        event.target.closest(CLICKER_SELECTOR);
 
       if (!input) {
         return;
       }
 
-      // Prevent the iPad keyboard from
-      // appearing during touch scouting.
+      // Prevent the iPad keyboard
       input.readOnly = true;
 
       const touch = event.touches[0];
@@ -4449,7 +4446,7 @@ function initializeRosterClickers() {
   // Detect Scrolling
   // =====================================
 
-  table.addEventListener(
+  document.addEventListener(
     "touchmove",
     event => {
 
@@ -4492,7 +4489,7 @@ function initializeRosterClickers() {
   // Touch Ends
   // =====================================
 
-  table.addEventListener(
+  document.addEventListener(
     "touchend",
     event => {
 
@@ -4525,13 +4522,13 @@ function initializeRosterClickers() {
         return;
       }
 
-      // Prevent synthetic click and focus.
+      // Prevent synthetic click and focus
       if (event.cancelable) {
         event.preventDefault();
       }
 
       // =================================
-      // Double Tap
+      // Double Tap: Decrement
       // =================================
 
       if (
@@ -4547,13 +4544,13 @@ function initializeRosterClickers() {
         return;
       }
 
-      // Finish a pending tap on another field
+      // Finish pending tap on another field
       if (pendingTap) {
         completePendingTap();
       }
 
       // =================================
-      // Single Tap
+      // Single Tap: Increment
       // =================================
 
       const tap = {
@@ -4583,7 +4580,7 @@ function initializeRosterClickers() {
   // Interrupted Touch
   // =====================================
 
-  table.addEventListener(
+  document.addEventListener(
     "touchcancel",
     () => {
       activeTouch = null;
@@ -4594,14 +4591,58 @@ function initializeRosterClickers() {
   // Prevent Touch Context Menu
   // =====================================
 
-  table.addEventListener(
+  document.addEventListener(
     "contextmenu",
     event => {
 
       if (
-        event.target.closest("input.rating")
+        event.target.closest(CLICKER_SELECTOR)
       ) {
         event.preventDefault();
+      }
+
+    }
+  );
+
+}
+
+// ============================================
+// MTP Input Events
+// ============================================
+
+// ============================================
+// MTP Input Events
+// ============================================
+
+function initializeMtpEvents() {
+
+  const mtpTable =
+    document.querySelector(".mtp-table");
+
+  if (!mtpTable) {
+    console.warn("MTP table not found.");
+    return;
+  }
+
+  mtpTable.addEventListener(
+    "input",
+    event => {
+
+      const input = event.target;
+
+      if (!input.matches("input")) {
+        return;
+      }
+
+      // Refresh current-match MTP card
+      renderOpponentMTPCard();
+
+      // Track historical match changes
+      if (currentMatchId) {
+
+        matchDirty = true;
+        updateMatchStatus();
+
       }
 
     }
