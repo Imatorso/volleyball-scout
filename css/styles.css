@@ -1398,3 +1398,20 @@ pre {
 #installUpdateBtn.hidden {
   display: none;
 }
+
+/* ============================================
+   Roster Scout Clickers
+   ============================================ */
+
+#rosterTable input.rating {
+  touch-action: manipulation;
+}
+
+/* Touch devices only */
+
+@media (pointer: coarse) {
+  #rosterTable input.rating {
+    cursor: pointer;
+    -webkit-touch-callout: none;
+  }
+}

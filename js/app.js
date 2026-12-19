@@ -58,9 +58,12 @@ function init() {
   initializeAccordion();
   updateMatchStatus();  
   initializeNumericInputs();
+  initializeStatInputValidation();
+  initializeRosterClickers();
   initializeCoachMenu();
   initializeClearDataDialog();
   showUpdateSuccessMessage();
+  initializeVersionTracking();
   displayAppVersion();
 
 }
@@ -664,6 +667,10 @@ function showUpdateSuccessMessage() {
 // Display Application Version
 // ============================================
 
+// ============================================
+// Display Application Version
+// ============================================
+
 async function displayAppVersion() {
 
   const versionElement =
@@ -682,9 +689,15 @@ async function displayAppVersion() {
 
   try {
 
-    // Get the worker controlling this page
+    // Wait until a service worker is active.
+    const registration =
+      await navigator.serviceWorker.ready;
+
+    // Prefer the worker controlling this page.
+    // On first load, the controller may be null.
     const worker =
-      navigator.serviceWorker.controller;
+      navigator.serviceWorker.controller ||
+      registration.active;
 
     if (!worker) {
       versionElement.textContent = "Version unavailable";
@@ -731,6 +744,27 @@ async function displayAppVersion() {
       "Version unavailable";
 
   }
+
+}
+
+// ============================================
+// Update Version When Worker Changes
+// ============================================
+
+function initializeVersionTracking() {
+
+  if (!("serviceWorker" in navigator)) {
+    return;
+  }
+
+  navigator.serviceWorker.addEventListener(
+    "controllerchange",
+    () => {
+
+      displayAppVersion();
+
+    }
+  );
 
 }
 
@@ -4182,4 +4216,323 @@ function initializeNumericInputs() {
 
 }
 
+// ============================================
+// Stat Input Validation
+// ============================================
 
+function initializeStatInputValidation() {
+
+  // Validate roster and MTP inputs
+  document.addEventListener(
+    "input",
+    (event) => {
+
+      const input = event.target;
+
+      if (
+        !input.matches(
+          "#rosterTable .rating, .mtp-table .stat-input"
+        )
+      ) {
+        return;
+      }
+
+      const originalValue = input.value;
+
+      // Allow digits 0-9 only
+      const cleanValue =
+        originalValue.replace(/\D/g, "");
+
+      if (originalValue !== cleanValue) {
+
+        // Preserve cursor position
+        const cursorPosition =
+          input.selectionStart ?? originalValue.length;
+
+        const cleanedBeforeCursor =
+          originalValue
+            .slice(0, cursorPosition)
+            .replace(/\D/g, "");
+
+        input.value = cleanValue;
+
+        input.setSelectionRange(
+          cleanedBeforeCursor.length,
+          cleanedBeforeCursor.length
+        );
+
+      }
+
+    },
+    true
+  );
+
+  // Normalise empty values when editing ends
+  document.addEventListener(
+    "focusout",
+    (event) => {
+
+      const input = event.target;
+
+      if (
+        !input.matches(
+          "#rosterTable .rating, .mtp-table .stat-input"
+        )
+      ) {
+        return;
+      }
+
+      if (input.value.trim() === "") {
+
+        input.value = "0";
+
+        // Notify existing calculations
+        input.dispatchEvent(
+          new Event("input", {
+            bubbles: true
+          })
+        );
+
+      }
+
+    }
+  );
+
+}
+
+// ============================================
+// Roster Scout Clickers
+// ============================================
+
+// ============================================
+// Roster Scout Clickers
+// ============================================
+
+function initializeRosterClickers() {
+
+  const table =
+    document.getElementById("rosterTable");
+
+  if (!table) {
+    return;
+  }
+
+  const LONG_PRESS_MS = 550;
+  const MOVE_TOLERANCE = 12;
+
+  let activeTouch = null;
+
+  // =====================================
+  // Clear Touch State
+  // =====================================
+
+  function clearTouch() {
+
+    if (activeTouch?.timer) {
+      clearTimeout(activeTouch.timer);
+    }
+
+    activeTouch = null;
+  }
+
+  // =====================================
+  // Change Statistic
+  // =====================================
+
+  function changeStat(input, amount) {
+
+    const current =
+      Number.parseInt(input.value, 10) || 0;
+
+    const next =
+      Math.max(0, current + amount);
+
+    if (next === current) {
+      return;
+    }
+
+    input.value = String(next);
+
+    // Notify existing roster handlers
+    input.dispatchEvent(
+      new Event("input", {
+        bubbles: true
+      })
+    );
+  }
+
+  // =====================================
+  // Touch Begins
+  // =====================================
+
+  table.addEventListener(
+    "touchstart",
+    event => {
+
+      if (event.touches.length !== 1) {
+        clearTouch();
+        return;
+      }
+
+      const input =
+        event.target.closest("input.rating");
+
+      if (!input) {
+        return;
+      }
+
+      const touch = event.touches[0];
+
+      activeTouch = {
+        input,
+        identifier: touch.identifier,
+        startX: touch.clientX,
+        startY: touch.clientY,
+        longPressed: false,
+        timer: null
+      };
+
+      const state = activeTouch;
+
+      state.timer = setTimeout(() => {
+
+        if (activeTouch !== state) {
+          return;
+        }
+
+        state.longPressed = true;
+
+        changeStat(state.input, -1);
+
+      }, LONG_PRESS_MS);
+
+      // Do not preventDefault here.
+      // Scrolling must remain available.
+
+    },
+    { passive: true }
+  );
+
+  // =====================================
+  // Detect Scrolling
+  // =====================================
+
+  table.addEventListener(
+    "touchmove",
+    event => {
+
+      if (!activeTouch) {
+        return;
+      }
+
+      const touch =
+        Array.from(event.touches).find(
+          t => t.identifier === activeTouch.identifier
+        );
+
+      if (!touch) {
+        clearTouch();
+        return;
+      }
+
+      const distanceX =
+        Math.abs(
+          touch.clientX - activeTouch.startX
+        );
+
+      const distanceY =
+        Math.abs(
+          touch.clientY - activeTouch.startY
+        );
+
+      if (
+        distanceX > MOVE_TOLERANCE ||
+        distanceY > MOVE_TOLERANCE
+      ) {
+        clearTouch();
+      }
+
+    },
+    { passive: true }
+  );
+
+  // =====================================
+  // Touch Ends
+  // =====================================
+
+  table.addEventListener(
+    "touchend",
+    event => {
+
+      if (!activeTouch) {
+        return;
+      }
+
+      const touch =
+        Array.from(event.changedTouches).find(
+          t => t.identifier === activeTouch.identifier
+        );
+
+      if (!touch) {
+        return;
+      }
+
+      const state = activeTouch;
+
+      const distanceX =
+        Math.abs(touch.clientX - state.startX);
+
+      const distanceY =
+        Math.abs(touch.clientY - state.startY);
+
+      if (
+        distanceX > MOVE_TOLERANCE ||
+        distanceY > MOVE_TOLERANCE
+      ) {
+        clearTouch();
+        return;
+      }
+
+      // This touch was handled as a clicker.
+      // Suppress the synthetic mouse click.
+      if (event.cancelable) {
+        event.preventDefault();
+      }
+
+      if (!state.longPressed) {
+        changeStat(state.input, 1);
+      }
+
+      clearTouch();
+
+    },
+    { passive: false }
+  );
+
+  // =====================================
+  // Interrupted Touch
+  // =====================================
+
+  table.addEventListener(
+    "touchcancel",
+    clearTouch
+  );
+
+  // =====================================
+  // Prevent Long-Press Context Menu
+  // =====================================
+
+  table.addEventListener(
+    "contextmenu",
+    event => {
+
+      if (
+        event.target.closest("input.rating")
+      ) {
+        event.preventDefault();
+      }
+
+    }
+  );
+
+}
