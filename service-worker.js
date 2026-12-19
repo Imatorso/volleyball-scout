@@ -6,7 +6,7 @@
 // Increment this version whenever deploying
 // updated application files.
 
-const CACHE_VERSION = "1.0.12";
+const CACHE_VERSION = "1.0.13";
 
 const CACHE_PREFIX = "volleyball-scout-";
 

@@ -1415,3 +1415,19 @@ pre {
     -webkit-touch-callout: none;
   }
 }
+
+/* ============================================
+   Scout Clicker Feedback
+   ============================================ */
+
+#rosterTable input.rating.stat-increment {
+  background: var(--good-bg);
+  color: var(--good-text);
+  border-color: var(--good-text);
+}
+
+#rosterTable input.rating.stat-decrement {
+  background: var(--bad-bg);
+  color: var(--bad-text);
+  border-color: var(--bad-text);
+}

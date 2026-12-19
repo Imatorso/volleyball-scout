@@ -4308,6 +4308,10 @@ function initializeStatInputValidation() {
 // Roster Scout Clickers
 // ============================================
 
+// ============================================
+// Roster Scout Clickers
+// ============================================
+
 function initializeRosterClickers() {
 
   const table =
@@ -4317,23 +4321,11 @@ function initializeRosterClickers() {
     return;
   }
 
-  const LONG_PRESS_MS = 550;
+  const DOUBLE_TAP_MS = 300;
   const MOVE_TOLERANCE = 12;
 
   let activeTouch = null;
-
-  // =====================================
-  // Clear Touch State
-  // =====================================
-
-  function clearTouch() {
-
-    if (activeTouch?.timer) {
-      clearTimeout(activeTouch.timer);
-    }
-
-    activeTouch = null;
-  }
+  let pendingTap = null;
 
   // =====================================
   // Change Statistic
@@ -4353,12 +4345,67 @@ function initializeRosterClickers() {
 
     input.value = String(next);
 
-    // Notify existing roster handlers
+    // Trigger existing roster calculations
+    // and match change tracking.
     input.dispatchEvent(
       new Event("input", {
         bubbles: true
       })
     );
+
+    // Visual feedback
+    flashStat(input, amount);
+  }
+
+  // =====================================
+  // Visual Feedback
+  // =====================================
+
+  function flashStat(input, amount) {
+
+    input.classList.remove(
+      "stat-increment",
+      "stat-decrement"
+    );
+
+    // Restart animation if tapped repeatedly
+    void input.offsetWidth;
+
+    const flashClass =
+      amount > 0
+        ? "stat-increment"
+        : "stat-decrement";
+
+    input.classList.add(flashClass);
+
+    clearTimeout(input._flashTimer);
+
+    input._flashTimer = setTimeout(() => {
+
+      input.classList.remove(
+        "stat-increment",
+        "stat-decrement"
+      );
+
+    }, 450);
+  }
+
+  // =====================================
+  // Complete Pending Single Tap
+  // =====================================
+
+  function completePendingTap() {
+
+    if (!pendingTap) {
+      return;
+    }
+
+    const tap = pendingTap;
+
+    clearTimeout(tap.timer);
+    pendingTap = null;
+
+    changeStat(tap.input, 1);
   }
 
   // =====================================
@@ -4370,7 +4417,7 @@ function initializeRosterClickers() {
     event => {
 
       if (event.touches.length !== 1) {
-        clearTouch();
+        activeTouch = null;
         return;
       }
 
@@ -4381,33 +4428,18 @@ function initializeRosterClickers() {
         return;
       }
 
+      // Prevent the iPad keyboard from
+      // appearing during touch scouting.
+      input.readOnly = true;
+
       const touch = event.touches[0];
 
       activeTouch = {
         input,
         identifier: touch.identifier,
         startX: touch.clientX,
-        startY: touch.clientY,
-        longPressed: false,
-        timer: null
+        startY: touch.clientY
       };
-
-      const state = activeTouch;
-
-      state.timer = setTimeout(() => {
-
-        if (activeTouch !== state) {
-          return;
-        }
-
-        state.longPressed = true;
-
-        changeStat(state.input, -1);
-
-      }, LONG_PRESS_MS);
-
-      // Do not preventDefault here.
-      // Scrolling must remain available.
 
     },
     { passive: true }
@@ -4431,7 +4463,7 @@ function initializeRosterClickers() {
         );
 
       if (!touch) {
-        clearTouch();
+        activeTouch = null;
         return;
       }
 
@@ -4449,7 +4481,7 @@ function initializeRosterClickers() {
         distanceX > MOVE_TOLERANCE ||
         distanceY > MOVE_TOLERANCE
       ) {
-        clearTouch();
+        activeTouch = null;
       }
 
     },
@@ -4478,6 +4510,7 @@ function initializeRosterClickers() {
       }
 
       const state = activeTouch;
+      activeTouch = null;
 
       const distanceX =
         Math.abs(touch.clientX - state.startX);
@@ -4489,21 +4522,58 @@ function initializeRosterClickers() {
         distanceX > MOVE_TOLERANCE ||
         distanceY > MOVE_TOLERANCE
       ) {
-        clearTouch();
         return;
       }
 
-      // This touch was handled as a clicker.
-      // Suppress the synthetic mouse click.
+      // Prevent synthetic click and focus.
       if (event.cancelable) {
         event.preventDefault();
       }
 
-      if (!state.longPressed) {
-        changeStat(state.input, 1);
+      // =================================
+      // Double Tap
+      // =================================
+
+      if (
+        pendingTap &&
+        pendingTap.input === state.input
+      ) {
+
+        clearTimeout(pendingTap.timer);
+        pendingTap = null;
+
+        changeStat(state.input, -1);
+
+        return;
       }
 
-      clearTouch();
+      // Finish a pending tap on another field
+      if (pendingTap) {
+        completePendingTap();
+      }
+
+      // =================================
+      // Single Tap
+      // =================================
+
+      const tap = {
+        input: state.input,
+        timer: null
+      };
+
+      pendingTap = tap;
+
+      tap.timer = setTimeout(() => {
+
+        if (pendingTap !== tap) {
+          return;
+        }
+
+        pendingTap = null;
+
+        changeStat(tap.input, 1);
+
+      }, DOUBLE_TAP_MS);
 
     },
     { passive: false }
@@ -4515,11 +4585,13 @@ function initializeRosterClickers() {
 
   table.addEventListener(
     "touchcancel",
-    clearTouch
+    () => {
+      activeTouch = null;
+    }
   );
 
   // =====================================
-  // Prevent Long-Press Context Menu
+  // Prevent Touch Context Menu
   // =====================================
 
   table.addEventListener(
