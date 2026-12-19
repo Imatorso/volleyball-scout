@@ -6,7 +6,7 @@
 // Increment this version whenever deploying
 // updated application files.
 
-const CACHE_VERSION = "1.0.14";
+const CACHE_VERSION = "1.0.15";
 
 const CACHE_PREFIX = "volleyball-scout-";
 
@@ -21,8 +21,17 @@ const FILES_TO_CACHE = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./favicon.png",
+
+  // Application icons
+  "./icons/favicon-32.png",
+  "./icons/apple-touch-icon.png",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+
+  // Styles
   "./css/styles.css",
+
+  // JavaScript
   "./js/app.js",
   "./js/storage.js",
   "./js/reports.js",
